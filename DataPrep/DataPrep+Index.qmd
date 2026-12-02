@@ -1,0 +1,528 @@
+---
+title: "CVRx AO1: Data Preparation and Adoption Index"
+author: "Luis Berumen"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    code-fold: true
+    code-overflow: wrap
+    embed-resources: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: false
+---
+
+## Purpose (Luis Berumen)
+
+I am organizing the Salesforce data CVRx gave us so I can use it for my adoption index. I check the records, match activity to eligible reps, and bring it together by month. The index uses four of the five planned components because customer-interaction documentation cannot be measured from these files. The rules and weights still need CVRx confirmation.
+
+## Read the master workbook
+
+`CVRx-DataMaster.xlsx` combines two files of data supplied to us by CVRx. The opportunity table keeps both dated snapshots. The stage and roster tables use the updated records. The histories have one row per exact record, with `reported_count` preserving the largest number of repeats within either export. This removes overlap without adding the same export activity twice. Repeated identical records may represent duplicate exports or separate actions, so they are not treated as confirmed distinct events.
+
+The data workbook contains the five Salesforce data tables. I read the supplied dictionary separately from `CVRx-DataDictionary.xlsx`. Column names have already been standardized in the master. The source exports are preserved.
+
+```{r}
+#| label: install-packages
+#| eval: false
+#| code-fold: true
+install.packages(c("readxl", "dplyr", "tidyr", "lubridate", "knitr", "DT", "ggplot2"))
+```
+
+```{r}
+#| code-fold: true
+#| label: setup
+#| message: false
+#| warning: false
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(lubridate)
+library(knitr)
+library(DT)
+library(ggplot2)
+
+# Keep both Excel files in the same folder as this QMD.
+workbook <- "CVRx-DataMaster.xlsx"
+dictionary_file <- "CVRx-DataDictionary.xlsx"
+opportunity_snapshots <- read_excel(workbook, sheet = "Opps", col_types = "text")
+stages <- read_excel(workbook, sheet = "OppStageHistory", col_types = "text")
+edits <- read_excel(workbook, sheet = "OppFieldHist", col_types = "text")
+logins <- read_excel(workbook, sheet = "UserLoginHist", col_types = "text")
+roster <- read_excel(workbook, sheet = "roster", col_types = "text")
+dictionary <- read_excel(dictionary_file, sheet = "DataDictionary", col_types = "text")
+
+tibble(table = c("Opportunity snapshots", "Stage history", "Field-edit history", "Login history", "Roster"),
+  rows = c(nrow(opportunity_snapshots), nrow(stages), nrow(edits), nrow(logins), nrow(roster))) |> kable()
+```
+
+## Prepare dates and fields once
+
+I change the dates into a format R can use and keep the original columns so I can check them. `BLANK` stage dates stay missing. I use UTC to read the time stamps, but the source timezone still needs confirmation.
+
+```{r}
+#| code-fold: true
+#| label: prepare-dates
+excel_time <- function(x) {
+  as.POSIXct(as.numeric(x) * 86400, origin = "1899-12-30", tz = "UTC")
+}
+
+opportunity_snapshots <- opportunity_snapshots |> mutate(
+  extract_date = as_date(excel_time(extract_date)),
+  created_at = excel_time(createddate), created_date = as_date(created_at),
+  patient_created_at = excel_time(patient_record_created_dt),
+  cpas_created_at = excel_time(cpas_case_created_dt),
+  procedure_created_at = excel_time(procedure_record_created_dt),
+  creator_alias = tolower(trimws(opp_created_by)),
+  historical_owner_alias = tolower(trimws(account_owner_historical)),
+  current_owner_alias = tolower(trimws(account_owner_current)))
+
+opps <- opportunity_snapshots |> filter(extract_date == max(extract_date))
+opportunity_creations <- opportunity_snapshots |>
+  arrange(desc(extract_date)) |> distinct(opp_id, .keep_all = TRUE)
+
+stages <- stages |> mutate(
+  stage_started_date = as_date(ymd(na_if(createddate, "BLANK"), quiet = TRUE)),
+  stage_ended_date = as_date(ymd(na_if(enddate, "BLANK"), quiet = TRUE)))
+edits <- edits |> mutate(edit_date = as_date(excel_time(createddate)),
+  reported_count = as.integer(reported_count))
+logins <- logins |> mutate(login_date = as_date(excel_time(logintime)),
+  reported_count = as.integer(reported_count))
+roster <- roster |> mutate(
+  alias_key = na_if(tolower(trimws(alias)), ""), role = toupper(trimws(role)),
+  hire_date = as_date(excel_time(doh)), termination_date = as_date(excel_time(dot)),
+  role_start = as_date(excel_time(role_start_dt)), role_end = as_date(excel_time(role_end_dt)),
+  eligible_start = pmax(role_start, hire_date),
+  eligible_end = pmin(role_end, coalesce(termination_date, role_end)),
+  valid_period = !is.na(alias_key) & !is.na(eligible_start) & !is.na(eligible_end) &
+    eligible_start <= eligible_end)
+
+role_periods <- roster |> filter(valid_period) |>
+  select(alias_key, role, region, eligible_start, eligible_end)
+```
+
+The dictionary helps me separate the owner at creation from the current owner in each snapshot. Neither gives us a full monthly ownership history. A patient record's creation date does not tell us when it was linked to an opportunity. I therefore label completeness as the latest observed information for each creation month, not a historical month-end value.
+
+```{r}
+#| code-fold: true
+#| label: data-checks
+tibble(check = c("Repeated opportunity and snapshot keys", "Repeated stage keys",
+    "Missing opportunity creation dates", "Missing edit dates", "Missing login dates",
+    "Invalid roster periods", "Masked stage start dates", "Repeated edit rows represented",
+    "Repeated login rows represented"),
+  count = c(nrow(opportunity_snapshots) - nrow(distinct(opportunity_snapshots, opp_id, extract_date)),
+    nrow(stages) - nrow(distinct(stages, opportunityid, stage_number)),
+    sum(is.na(opportunity_snapshots$created_date)), sum(is.na(edits$edit_date)),
+    sum(is.na(logins$login_date)), sum(!roster$valid_period),
+    sum(stages$createddate == "BLANK", na.rm = TRUE),
+    sum(edits$reported_count - 1L), sum(logins$reported_count - 1L))) |> kable()
+```
+
+## Match activity to eligible reps
+
+I put opportunity creation, edits, and logins into one table. I match each alias and activity date to the roster to see whether the person was a rep at that time. I leave out records with no valid match or overlapping roles and show why they were left out.
+
+```{r}
+#| code-fold: true
+#| label: activity-and-role-matching
+events <- bind_rows(
+  opportunity_creations |> transmute(alias_key = creator_alias,
+    event_type = "opportunity_created", event_date = created_date,
+    opportunity_id = opp_id, application = NA_character_, tracked_field = NA_character_,
+    reported_count = 1L, source_extract),
+  edits |> transmute(alias_key = tolower(trimws(created_by_alias)),
+    event_type = "field_edit", event_date = edit_date, opportunity_id = opportunityid,
+    application = NA_character_, tracked_field = field, reported_count, source_extract),
+  logins |> transmute(alias_key = tolower(trimws(alias)),
+    event_type = "login", event_date = login_date, opportunity_id = NA_character_,
+    application, tracked_field = NA_character_, reported_count, source_extract)) |>
+  mutate(event_id = row_number())
+
+role_matches <- events |> select(event_id, alias_key, event_date) |>
+  left_join(role_periods, by = "alias_key", relationship = "many-to-many") |>
+  mutate(valid_match = coalesce(event_date >= eligible_start & event_date <= eligible_end, FALSE)) |>
+  group_by(event_id) |>
+  summarise(role_matches = sum(valid_match), matched_role = first(role[valid_match]),
+    matched_region = first(region[valid_match]), .groups = "drop")
+
+events_prepared <- events |> left_join(role_matches, by = "event_id") |>
+  mutate(match_status = case_when(
+    is.na(alias_key) | alias_key == "" ~ "Missing alias",
+    is.na(event_date) ~ "Missing date", role_matches == 0 ~ "No valid role on event date",
+    role_matches > 1 ~ "Overlapping roles: review", TRUE ~ "Matched"),
+    eligible_rep = match_status == "Matched" & coalesce(matched_role == "REP", FALSE))
+events_prepared |> count(event_type, match_status) |> kable()
+
+source_coverage <- events |> group_by(event_type) |>
+  summarise(first_date = min(event_date, na.rm = TRUE), last_date = max(event_date, na.rm = TRUE),
+    unique_records = n(), reported_rows = sum(reported_count), .groups = "drop")
+source_coverage |> kable()
+```
+
+## Create one row per rep and month
+
+I create a row for each eligible rep and month, even if no activity was found. I leave out days with overlapping roles. Activity totals use the stored repeat counts, while active days count each date once.
+
+```{r}
+#| code-fold: true
+#| label: rep-month-preparation
+calendar <- tibble(event_date = seq(min(events$event_date, na.rm = TRUE),
+  max(events$event_date, na.rm = TRUE), by = "day"))
+calendar_roles <- merge(calendar, role_periods, by = NULL) |>
+  filter(event_date >= eligible_start, event_date <= eligible_end) |>
+  group_by(alias_key, event_date) |> mutate(role_matches = n()) |> ungroup()
+overlap_days <- calendar_roles |> filter(role_matches > 1)
+
+rep_months <- calendar_roles |> filter(role_matches == 1, role == "REP") |>
+  mutate(month = floor_date(event_date, "month")) |> group_by(alias_key, month) |>
+  summarise(eligible_calendar_days = n_distinct(event_date),
+    roster_regions = paste(sort(unique(na.omit(region))), collapse = "; "), .groups = "drop")
+
+monthly_activity <- events_prepared |> filter(eligible_rep) |>
+  mutate(month = floor_date(event_date, "month")) |> group_by(alias_key, month) |>
+  summarise(opportunities_created = sum(event_type == "opportunity_created"),
+    tracked_edit_rows = sum(reported_count[event_type == "field_edit"]),
+    edit_days = n_distinct(event_date[event_type == "field_edit"]),
+    login_rows_all_applications = sum(reported_count[event_type == "login"]),
+    login_days_all_applications = n_distinct(event_date[event_type == "login"]), .groups = "drop")
+
+user_month <- rep_months |> left_join(monthly_activity, by = c("alias_key", "month")) |>
+  mutate(across(c(opportunities_created, tracked_edit_rows, edit_days,
+    login_rows_all_applications, login_days_all_applications), ~ replace_na(.x, 0L)),
+    month_end = ceiling_date(month, "month") - days(1))
+
+login_start <- min(logins$login_date, na.rm = TRUE)
+login_end <- max(logins$login_date, na.rm = TRUE)
+edit_start <- min(edits$edit_date, na.rm = TRUE)
+edit_end <- max(edits$edit_date, na.rm = TRUE)
+creation_start <- min(opportunity_creations$created_date, na.rm = TRUE)
+creation_end <- max(opportunity_creations$created_date, na.rm = TRUE)
+
+user_month <- user_month |> mutate(
+  login_coverage = case_when(month_end < login_start | month > login_end ~ "Outside observed span",
+    month < login_start | month_end > login_end ~ "Partial boundary month",
+    TRUE ~ "Inside observed span"),
+  edit_coverage = case_when(month_end < edit_start | month > edit_end ~ "Outside observed span",
+    month < edit_start | month_end > edit_end ~ "Partial boundary month",
+    TRUE ~ "Inside observed span"),
+  creation_coverage = case_when(month_end < creation_start | month > creation_end ~ "Outside observed span",
+    month < creation_start | month_end > creation_end ~ "Partial boundary month",
+    TRUE ~ "Inside observed span"),
+  login_rows_all_applications = if_else(login_coverage == "Outside observed span", NA_integer_, login_rows_all_applications),
+  login_days_all_applications = if_else(login_coverage == "Outside observed span", NA_integer_, login_days_all_applications),
+  tracked_edit_rows = if_else(edit_coverage == "Outside observed span", NA_integer_, tracked_edit_rows),
+  edit_days = if_else(edit_coverage == "Outside observed span", NA_integer_, edit_days),
+  opportunities_created = if_else(creation_coverage == "Outside observed span", NA_integer_, opportunities_created)) |>
+  arrange(month, alias_key)
+```
+
+For this analysis, I treat the supplied histories as complete within their observed date ranges. A zero means no matching activity was recorded during a covered period. I keep coverage flags so a month with little or no supplied history is not treated as zero activity.
+
+## Prepared data
+
+I now have one row for each eligible rep and month. This table shows the activity I found and the days the rep was eligible. The full records stay in the Excel file.
+
+```{r}
+#| code-fold: true
+#| label: prepared-data-view
+user_month |>
+  select(alias_key, month, roster_regions, eligible_calendar_days,
+    opportunities_created, tracked_edit_rows, edit_days,
+    login_days_all_applications) |>
+  datatable(rownames = FALSE, filter = "top",
+    options = list(pageLength = 10, scrollX = TRUE))
+```
+
+## Main limitations
+
+I assume the supplied activity histories are complete within their covered dates, but the exports do not independently verify that assumption. Completeness uses the latest opportunity records, so information may have been added after the creation month. The dictionary describes the July extract, and some October fields still need definitions. Masked dates stay missing. Logins and note edits alone do not show how well Salesforce is being used.
+
+## Salesforce Adoption Index (Luis Berumen)
+
+I calculate a monthly score for each eligible rep using update timeliness, record completeness, workflow regularity, and platform activity. I leave out customer-interaction documentation because note edits do not show whether calls or visits were properly documented.
+
+### Weights and scoring
+
+I redistribute the excluded component's 20% across the other four in the same proportions. These weights and scoring rules are proposed and still need CVRx confirmation.
+
+| Component | Original weight | Weight used | How I score it |
+|----|---:|---:|----|
+| Update timeliness | 30% | 37.5% | New opportunities with a qualifying edit by the credited rep by month-end ÷ eligible new opportunities × 100. |
+| Record completeness | 30% | 37.5% | Patient-link and known-insurance items present ÷ two possible items per scored opportunity × 100. Records are grouped by creation month. |
+| Workflow consistency | 15% | 18.75% | Covered eligible weekdays with a qualifying opportunity edit ÷ covered eligible weekdays × 100. This measures editing regularity, not confirmed workflow compliance. |
+| Platform activity | 5% | 6.25% | Covered eligible weekdays with a selected user-facing login ÷ covered eligible weekdays × 100. |
+| Customer-interaction documentation | 20% | Excluded | Note edits do not establish whether customer interactions were properly documented. |
+
+**Index = (timeliness × 0.375) + (completeness × 0.375) + (workflow regularity × 0.1875) + (platform activity × 0.0625).**
+
+Timeliness and completeness have the most weight because I want to focus on useful and current records. Logins receive less weight because access alone does not show meaningful use. A score of 70 means 70 out of 100 under these rules, not that adoption is 70% complete.
+
+### Months included
+
+I include a month when the common activity coverage contains more than half its calendar days. I use the same covered dates for all activity measures. January uses January 4–31, February through September have full-month coverage, and October 1–3 does not qualify.
+
+A rep also needs valid, unambiguous REP eligibility for more than half the month's calendar days within that coverage. I only count their eligible days and keep rows for reps with no recorded activity. This is based on the dates supplied, not on whether the rep logged in on most days.
+
+```{r}
+#| code-fold: true
+#| label: index-settings
+index_start <- as.Date("2026-01-01")
+index_end <- as.Date("2026-10-31")
+coverage_start <- max(login_start, edit_start, creation_start)
+coverage_end <- min(login_end, edit_end, creation_end)
+
+timeliness_weight <- 0.375
+completeness_weight <- 0.375
+workflow_weight <- 0.1875
+platform_weight <- 0.0625
+
+interactive_apps <- c("Browser", "Salesforce for iOS", "Salesforce for Android", "Insights")
+meaningful_fields <- c("StageName", "CloseDate", "Opportunity_Notes__c",
+  "Related_Patient__c", "Related_Procedure__c", "Related_Procedure_Date__c",
+  "Amount", "Probability__c", "PurchaseOrder__c")
+known_payers <- c("Medicare Traditional", "Medicare Advantage", "Commercial",
+  "Medicaid", "Tricare / VA", "Tricare/VA")
+
+month_coverage <- tibble(month = seq(index_start, index_end, by = "month")) |>
+  mutate(month_end = ceiling_date(month, "month") - days(1),
+    covered_start = pmax(month, coverage_start),
+    covered_end = pmin(month_end, coverage_end),
+    covered_days = pmax(0L, as.integer(covered_end - covered_start) + 1L),
+    days_in_month = days_in_month(month),
+    coverage_percent = 100 * covered_days / days_in_month,
+    include_month = covered_days > days_in_month / 2)
+month_coverage |>
+  select(month, covered_days, days_in_month, coverage_percent, include_month) |>
+  kable(digits = 1)
+
+rep_days <- calendar_roles |>
+  filter(role_matches == 1, role == "REP",
+    event_date >= coverage_start, event_date <= coverage_end,
+    event_date >= index_start, event_date <= index_end) |>
+  select(alias_key, event_date) |>
+  mutate(month = floor_date(event_date, "month")) |>
+  semi_join(filter(month_coverage, include_month), by = "month")
+
+rep_month_days <- rep_days |> group_by(alias_key, month) |>
+  summarise(covered_eligible_days = n_distinct(event_date),
+    eligible_weekdays = sum(wday(event_date, week_start = 1) <= 5),
+    last_eligible_date = max(event_date), .groups = "drop")
+
+ambiguous_rep_days <- overlap_days |>
+  filter(role == "REP", event_date >= coverage_start, event_date <= coverage_end) |>
+  mutate(month = floor_date(event_date, "month")) |>
+  distinct(alias_key, month, event_date) |>
+  count(alias_key, month, name = "ambiguous_days")
+```
+
+### Update timeliness
+
+I check whether a new opportunity has at least one qualifying edit by the end of its creation month. Creation alone does not count as an update. I credit the historical account owner at creation and require an edit from that same rep while eligible. Weekend edits count. The cohort only includes opportunities created during the covered eligible dates.
+
+Every eligible new opportunity enters the denominator, including those with no matching edit. If a rep leaves the role before month-end, I leave timeliness unavailable rather than judge work due after their role ended. No new opportunities means the measure is not applicable, not zero.
+
+This is a proposed monthly deadline, not a CVRx policy. It only measures follow-up on new opportunities. Late-month creations have less time, and records may already be complete, close quickly, change owners, or be updated by someone else. I keep a last-week creation count for context.
+
+```{r}
+#| code-fold: true
+#| label: monthly-update-deadlines
+new_opportunities <- opportunity_creations |>
+  transmute(opp_id, alias_key = historical_owner_alias, created_date,
+    month = floor_date(created_date, "month"), extract_date,
+    has_patient, insurance_main,
+    deadline = ceiling_date(created_date, "month") - days(1)) |>
+  inner_join(select(rep_days, alias_key, event_date),
+    by = c("alias_key", "created_date" = "event_date"))
+
+candidate_edits <- events_prepared |>
+  filter(eligible_rep, event_type == "field_edit", tracked_field %in% meaningful_fields,
+    event_date >= coverage_start, event_date <= coverage_end) |>
+  semi_join(select(rep_days, alias_key, event_date), by = c("alias_key", "event_date")) |>
+  distinct(alias_key, opportunity_id, event_date)
+
+timely_edits <- new_opportunities |>
+  inner_join(candidate_edits, by = c("alias_key", "opp_id" = "opportunity_id"),
+    relationship = "many-to-many") |>
+  filter(event_date >= created_date, event_date <= deadline) |>
+  distinct(opp_id) |> mutate(updated_by_deadline = TRUE)
+
+opportunity_deadlines <- new_opportunities |>
+  left_join(timely_edits, by = "opp_id") |>
+  mutate(updated_by_deadline = replace_na(updated_by_deadline, FALSE),
+    created_in_last_week = as.integer(deadline - created_date) < 7)
+
+monthly_timeliness <- opportunity_deadlines |>
+  group_by(alias_key, month) |>
+  summarise(new_opportunities_due = n(),
+    opportunities_updated_by_deadline = sum(updated_by_deadline),
+    last_week_creations = sum(created_in_last_week),
+    update_timeliness_score = 100 * mean(updated_by_deadline), .groups = "drop")
+```
+
+### Record completeness
+
+I group opportunities by their creation month and historical account owner. Each opportunity is counted once, using its latest available record. I include the creation cohort regardless of its later open or closed status so the latest status does not decide which earlier-month records enter the score.
+
+Each opportunity has two possible points: one for a linked patient and one for known insurance. Both items give 100, one gives 50, and neither gives zero. I average these scores for the rep's creation month. Blank insurance and `Other` receive zero because the payer is not known. Unexpected payer labels or invalid patient flags stay unresolved; I show their count and withhold the overall index if any cohort records cannot be scored.
+
+This only measures the two available documentation items. CPAS use and procedure records are not required for every opportunity, and the qualification flag overlaps patient and insurance information, so I do not add them as extra completeness points.
+
+**Limitation:** Completeness uses the information available in each opportunity's latest export. Some fields may have been completed after its creation month. The score does not show exactly how complete the records were at month-end. Older opportunities also have had more time to be completed, so monthly differences need that context.
+
+```{r}
+#| code-fold: true
+#| label: monthly-completeness
+completeness_records <- new_opportunities |>
+  mutate(patient_link_point = case_when(has_patient == "1" ~ 1,
+      has_patient == "0" ~ 0, TRUE ~ NA_real_),
+    payer_point = case_when(is.na(insurance_main) | insurance_main %in%
+      c("", "N/A", "NA", "BLANK", "Other") ~ 0,
+      insurance_main %in% known_payers ~ 1, TRUE ~ NA_real_),
+    completeness_score = 100 * (patient_link_point + payer_point) / 2)
+
+monthly_completeness <- completeness_records |>
+  group_by(alias_key, month) |>
+  summarise(completeness_opportunities = n(),
+    scored_opportunities = sum(!is.na(completeness_score)),
+    unresolved_records = sum(is.na(completeness_score)),
+    first_completeness_extract = min(extract_date),
+    last_completeness_extract = max(extract_date),
+    record_completeness_score = if_else(unresolved_records == 0,
+      mean(completeness_score), NA_real_), .groups = "drop")
+```
+
+### Workflow regularity and platform activity
+
+I count distinct weekdays rather than raw events, so repeated actions on the same day do not increase the daily score. Workflow regularity is the share of covered eligible weekdays with a selected opportunity edit. Platform activity is the share with a Browser, Salesforce mobile-app, or Insights login. Insights is included in the team's data-analysis plan; these application classifications still need client confirmation.
+
+The weekday measures do not adjust for holidays, leave, or workload. A score of 100 means activity on every covered eligible weekday, not that every job requirement was met. Editing regularity is a proxy for workflow consistency. It does not verify required workflow steps.
+
+```{r}
+#| code-fold: true
+#| label: monthly-activity-scores
+activity_days <- events_prepared |>
+  filter(eligible_rep, event_date >= coverage_start, event_date <= coverage_end,
+    wday(event_date, week_start = 1) <= 5) |>
+  semi_join(select(rep_days, alias_key, event_date), by = c("alias_key", "event_date")) |>
+  mutate(month = floor_date(event_date, "month")) |>
+  group_by(alias_key, month) |>
+  summarise(candidate_edit_days = n_distinct(event_date[event_type == "field_edit" &
+      tracked_field %in% meaningful_fields]),
+    interactive_login_days = n_distinct(event_date[event_type == "login" &
+      application %in% interactive_apps]), .groups = "drop")
+```
+
+### Monthly index results
+
+When a rep has eligible new opportunities, all four components must be available. If there are no new opportunities, timeliness and completeness are not applicable. Following the team's report, I rescale the remaining weights instead of assigning zeros. That row is marked as covering two components, with workflow regularity at 75% and platform activity at 25%. It should be interpreted separately from a four-component score.
+
+Missing data, unresolved roles, or a deadline outside the rep's eligible period are not treated as “not applicable.” Those rows stay visible with no overall score and a reason. The component count and covered weight are shown so the score never hides what went into it.
+
+```{r}
+#| code-fold: true
+#| label: monthly-index
+monthly_index <- user_month |>
+  inner_join(filter(month_coverage, include_month) |>
+      select(month, covered_start, covered_end, covered_days, days_in_month, coverage_percent),
+    by = "month") |>
+  left_join(rep_month_days, by = c("alias_key", "month")) |>
+  left_join(ambiguous_rep_days, by = c("alias_key", "month")) |>
+  left_join(activity_days, by = c("alias_key", "month")) |>
+  left_join(monthly_timeliness, by = c("alias_key", "month")) |>
+  left_join(monthly_completeness, by = c("alias_key", "month")) |>
+  mutate(across(c(covered_eligible_days, eligible_weekdays, ambiguous_days,
+      candidate_edit_days, interactive_login_days, new_opportunities_due,
+      opportunities_updated_by_deadline, last_week_creations, completeness_opportunities,
+      scored_opportunities, unresolved_records), ~ replace_na(.x, 0L)),
+    eligible_for_index = covered_eligible_days > days_in_month / 2 &
+      ambiguous_days == 0 & eligible_weekdays > 0,
+    workflow_regularity_score = if_else(eligible_for_index,
+      100 * candidate_edit_days / na_if(eligible_weekdays, 0L), NA_real_),
+    platform_activity_score = if_else(eligible_for_index,
+      100 * interactive_login_days / na_if(eligible_weekdays, 0L), NA_real_),
+    deadline_observed = coalesce(last_eligible_date == month_end & covered_end == month_end, FALSE),
+    update_timeliness_score = if_else(eligible_for_index & deadline_observed,
+      update_timeliness_score, NA_real_),
+    record_completeness_score = if_else(eligible_for_index,
+      record_completeness_score, NA_real_),
+    interaction_documentation_score = NA_real_,
+    applicable_weight = if_else(new_opportunities_due > 0, 1,
+      workflow_weight + platform_weight),
+    components_used = if_else(new_opportunities_due > 0, 4L, 2L),
+    adoption_index = case_when(
+      !eligible_for_index ~ NA_real_,
+      new_opportunities_due == 0 ~
+        (workflow_weight * workflow_regularity_score + platform_weight * platform_activity_score) /
+        applicable_weight,
+      TRUE ~ timeliness_weight * update_timeliness_score +
+        completeness_weight * record_completeness_score +
+        workflow_weight * workflow_regularity_score + platform_weight * platform_activity_score),
+    index_status = case_when(
+      !eligible_for_index ~ "Unavailable: eligibility or role overlap",
+      new_opportunities_due == 0 ~ "Scored: two applicable components; no new opportunities",
+      !deadline_observed ~ "Unavailable: month-end outside eligible period",
+      unresolved_records > 0 ~ "Unavailable: unresolved completeness records",
+      is.na(adoption_index) ~ "Unavailable: component missing",
+      TRUE ~ "Scored: four components"),
+    components_used = if_else(is.na(adoption_index), NA_integer_, components_used),
+    covered_weight_percent = if_else(is.na(adoption_index), NA_real_, 100 * applicable_weight)) |>
+  arrange(month, alias_key)
+
+monthly_index |>
+  select(alias_key, month, roster_regions, covered_eligible_days, coverage_percent,
+    new_opportunities_due, update_timeliness_score, record_completeness_score,
+    workflow_regularity_score, platform_activity_score, adoption_index,
+    components_used, covered_weight_percent, unresolved_records,
+    first_completeness_extract, last_completeness_extract, index_status) |>
+  datatable(rownames = FALSE, filter = "top", options = list(pageLength = 10, scrollX = TRUE)) |>
+  formatRound(c("coverage_percent", "update_timeliness_score", "record_completeness_score",
+    "workflow_regularity_score", "platform_activity_score", "adoption_index"), digits = 1)
+```
+
+### Monthly summary
+
+I show separate monthly averages for reps with all four components and reps without all four. For the second group, I only average the index scores that are available; reps with no score stay in the count but do not enter the average. These groups cover different components, so their averages should be interpreted separately. The reps included can change by month, so these comparisons do not prove improvement or a campaign effect.
+
+```{r}
+#| code-fold: true
+#| label: monthly-summary
+monthly_index |>
+  mutate(has_all_four = coalesce(components_used == 4L, FALSE) &
+    !is.na(adoption_index) & !is.na(update_timeliness_score) &
+    !is.na(record_completeness_score) & !is.na(workflow_regularity_score) &
+    !is.na(platform_activity_score)) |>
+  group_by(month) |>
+  summarise(reps_with_all_four = sum(has_all_four),
+    average_index = mean(adoption_index[has_all_four]),
+    reps_without_all_four = sum(!has_all_four),
+    average_index_without_all_four = mean(adoption_index[!has_all_four], na.rm = TRUE),
+    .groups = "drop") |>
+  mutate(average_index = if_else(is.nan(average_index), NA_real_, average_index),
+    average_index_without_all_four = if_else(is.nan(average_index_without_all_four),
+      NA_real_, average_index_without_all_four)) |>
+  kable(digits = 1, col.names = c("Month", "Reps with all four", "Average index (all four)",
+    "Reps without all four", "Average index (without all four)"))
+
+stopifnot(
+  timeliness_weight + completeness_weight + workflow_weight + platform_weight == 1,
+  nrow(monthly_index) == nrow(distinct(monthly_index, alias_key, month)),
+  nrow(new_opportunities) == nrow(distinct(new_opportunities, opp_id)),
+  all(monthly_index$opportunities_updated_by_deadline <= monthly_index$new_opportunities_due),
+  all(monthly_index$candidate_edit_days <= monthly_index$eligible_weekdays),
+  all(monthly_index$interactive_login_days <= monthly_index$eligible_weekdays),
+  all(monthly_index$new_opportunities_due == monthly_index$completeness_opportunities),
+  all(monthly_index$covered_days > monthly_index$days_in_month / 2),
+  all(is.na(monthly_index$adoption_index) | between(monthly_index$adoption_index, 0, 100)),
+  all(is.na(monthly_index$adoption_index) | monthly_index$components_used != 4L |
+    (!is.na(monthly_index$update_timeliness_score) &
+     !is.na(monthly_index$record_completeness_score) &
+     !is.na(monthly_index$workflow_regularity_score) &
+     !is.na(monthly_index$platform_activity_score))),
+  all(is.na(monthly_index$adoption_index[!monthly_index$eligible_for_index])),
+  all(is.na(monthly_index$record_completeness_score[monthly_index$new_opportunities_due == 0])))
+```
