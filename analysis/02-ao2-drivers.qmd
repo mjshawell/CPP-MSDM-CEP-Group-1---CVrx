@@ -1,0 +1,321 @@
+---
+title: "AO2 — Drivers and Barriers of Meaningful Salesforce Adoption (Secondary Data)"
+subtitle: "CVRx Salesforce Adoption (CEP Group 1) · Defense prep"
+author: "Mickyas Shawel (AO2)"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+    code-fold: show
+execute:
+  warning: false
+  message: false
+---
+
+## Purpose
+
+The AO2 survey is on hold until IRB approves it. Per the team's AO Data Plan (Nov 7, 2026), the defense backup is a **secondary-data driver model**: which structural factors go with stronger or weaker Salesforce adoption, and which barriers show up in behavior.
+
+- **Data:** `CVRx_Data_100326.xlsx` (Salesforce refresh through 10/3/2026, including the account ownership history tab). Its login table covers only 4/5 – 10/3/2026, so logins from 1/4 – 4/4/2026 come from the July extract, `CVRx_Data_070426.xlsx`. The two files agree where they overlap (99.8% of April–July login rows match exactly).
+- **Window:** 1/4/2026 – 10/3/2026 (39 weeks).
+- **Population:** Territory Managers (`role == "REP"`) in the role for the full window, so every rep has the same exposure time.
+- **Results:** reported in aggregate only. Rep aliases are never shown.
+
+All results are **exploratory** (about 50 reps) and show **association, not cause**.
+
+## Setup
+
+```{r}
+#| label: setup
+library(dplyr)
+library(readr)
+library(readxl)
+library(tidyr)
+library(ggplot2)
+library(scales)
+
+find_path <- function(p) {
+  for (cand in c(p, file.path("..", p))) if (file.exists(cand)) return(cand)
+  stop("Can't find ", p, ". Put the file in data/raw/ at the project root.")
+}
+xlsx_path     <- find_path("data/raw/CVRx_Data_100326.xlsx")   # Q3 refresh, through 10/3/2026
+old_xlsx_path <- find_path("data/raw/CVRx_Data_070426.xlsx")   # July extract: logins before 4/5/2026
+fig_dir   <- if (dir.exists("analysis")) "analysis/figures" else "figures"
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+
+W0 <- as.Date("2026-01-04"); W1 <- as.Date("2026-10-03")
+LOGIN_SPLIT <- as.Date("2026-04-05")   # first day of the refresh's login table
+WEEKS <- as.numeric(W1 - W0) / 7
+
+# Same definitions as Luis's AO1 index (DataPrep/DataPrep+Index.qmd). Provisional until Prof. Moore confirms.
+HUMAN_APPS      <- c("Browser", "Salesforce for iOS", "Salesforce for Android", "Insights")
+MEANINGFUL_FLDS <- c("StageName", "CloseDate", "Opportunity_Notes__c", "Related_Patient__c",
+                     "Related_Procedure__c", "Related_Procedure_Date__c", "Amount",
+                     "Probability__c", "PurchaseOrder__c")
+
+BLUE <- "#257de0"; ORANGE <- "#f47230"
+theme_cvrx <- theme_minimal(base_size = 13) +
+  theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", size = 17),
+        plot.subtitle = element_text(colour = "grey40"),
+        plot.caption = element_text(colour = "grey45", size = 8.5, hjust = 0),
+        plot.title.position = "plot", plot.caption.position = "plot",
+        legend.position = "none")
+src_note <- "Source: CVRx Salesforce extract, 1/4/2026 to 10/3/2026. Territory Managers in role for the full window. Exploratory; association, not cause."
+```
+
+## Import
+
+```{r}
+#| label: import
+roster <- read_excel(xlsx_path, "roster") |>
+  mutate(across(c(DOH, ROLE_START_DT, ROLE_END_DT), as.Date))
+opps   <- read_excel(xlsx_path, "Opps") |> mutate(CREATEDDATE = as.Date(CREATEDDATE))
+stage  <- read_excel(xlsx_path, "OppStageHistory", col_types = "text") |>
+  mutate(stage_dt = suppressWarnings(as.Date(CREATEDDATE)))   # "BLANK" becomes NA
+fields <- read_excel(xlsx_path, "OppFieldHist")
+# Logins: July extract before 4/5/2026, refresh from 4/5/2026 on
+logins <- bind_rows(
+  read_excel(old_xlsx_path, "UserLoginHist") |> filter(as.Date(LOGINTIME) < LOGIN_SPLIT),
+  read_excel(xlsx_path, "UserLoginHist") |> filter(as.Date(LOGINTIME) >= LOGIN_SPLIT)
+)
+own    <- read_excel(xlsx_path, "act_ownership_h") |>
+  distinct() |> filter(!is.na(OWNER_ALIAS), OWNER_ALIAS != "") |>
+  mutate(start = as.Date(ST_DT), end = as.Date(END_DT))
+
+sapply(list(roster = roster, opps = opps, stage = stage, fields = fields, logins = logins, own = own), nrow)
+```
+
+## Population: full-window reps
+
+```{r}
+#| label: population
+reps <- roster |>
+  filter(role == "REP", ROLE_START_DT <= as.Date("2026-01-31"), ROLE_END_DT >= as.Date("2026-09-30")) |>
+  arrange(ROLE_START_DT) |> group_by(alias) |> slice_tail(n = 1) |> ungroup() |>
+  transmute(alias, REGION, tenure_mo = round(as.numeric(W1 - DOH) / 30.44, 1))
+nrow(reps)
+```
+
+## Build the rep-level dataset
+
+```{r}
+#| label: rep-dataset
+# Human logins only (system/integration accounts excluded)
+login_days <- logins |>
+  filter(APPLICATION %in% HUMAN_APPS, alias %in% reps$alias) |>
+  mutate(day = as.Date(LOGINTIME)) |>
+  distinct(alias, day)
+
+# Meaningful edits in the window, counted once per rep-opportunity-field-minute
+edits <- fields |>
+  filter(FIELD %in% MEANINGFUL_FLDS, CREATED_BY_ALIAS %in% reps$alias) |>
+  mutate(day = as.Date(CREATEDDATE), minute = format(CREATEDDATE, "%Y-%m-%d %H:%M")) |>
+  filter(day >= W0, day <= W1) |>
+  distinct(alias = CREATED_BY_ALIAS, OPPORTUNITYID, FIELD, minute, day)
+
+edit_days <- distinct(edits, alias, day) |> mutate(edited = TRUE)
+
+login_metrics <- login_days |>
+  left_join(edit_days, by = c("alias", "day")) |>
+  group_by(alias) |>
+  summarise(login_days_wk = n() / WEEKS,
+            pct_login_days_no_edit = mean(is.na(edited)), .groups = "drop")
+
+# Month-end share: edits in the last 3 days of the month (about 10% expected by chance)
+last_dom <- function(d) as.Date(format(as.Date(cut(d, "month")) + 32, "%Y-%m-01")) - 1
+edit_metrics <- edits |>
+  mutate(month_end = as.numeric(last_dom(day) - day) < 3) |>
+  group_by(alias) |>
+  summarise(edits_wk = n() / WEEKS, month_end_share = mean(month_end), .groups = "drop")
+
+# Open pipeline currently owned; "stale" = no stage change in 90+ days (Delayed excluded)
+last_stage <- stage |> group_by(OPPORTUNITYID) |>
+  summarise(last_stage_dt = suppressWarnings(max(stage_dt, na.rm = TRUE)), .groups = "drop")
+pipeline <- opps |>
+  filter(OPP_STATUS == "OPEN", ACCOUNT_OWNER_CURRENT %in% reps$alias) |>
+  left_join(last_stage, by = c("OPP_ID" = "OPPORTUNITYID")) |>
+  group_by(alias = ACCOUNT_OWNER_CURRENT) |>
+  summarise(open_opps = n(),
+            pct_open_with_patient = mean(`hasPatient?` == 1),
+            pct_stale90 = mean(as.numeric(W1 - last_stage_dt[STAGE != "Delayed"]) > 90, na.rm = TRUE),
+            .groups = "drop")
+
+# New opportunities created in the window
+new_opps <- opps |>
+  filter(CREATEDDATE >= W0, CREATEDDATE <= W1, OPP_CREATED_BY %in% reps$alias) |>
+  group_by(alias = OPP_CREATED_BY) |>
+  summarise(new_opps = n(), pct_new_qualified = mean(`isQualified?` == 1),
+            pct_new_cpas = mean(`hasCPAS?` == 1), .groups = "drop")
+
+# Account ownership: accounts owned on 7/4/2026 and how many were inherited in the prior 12 months
+ownership <- own |>
+  filter(start <= W1, end >= W1) |>
+  group_by(alias = OWNER_ALIAS) |>
+  summarise(accounts_owned = n_distinct(ACT_ID),
+            accounts_inherited_12mo = n_distinct(ACT_ID[format(start, "%Y") != "1900" & start > W1 - 365]),
+            .groups = "drop") |>
+  mutate(pct_accounts_inherited = accounts_inherited_12mo / accounts_owned)
+
+rep_df <- reps |>
+  left_join(login_metrics, by = "alias") |>
+  left_join(edit_metrics, by = "alias") |>
+  left_join(pipeline, by = "alias") |>
+  left_join(new_opps, by = "alias") |>
+  left_join(ownership, by = "alias") |>
+  mutate(across(c(login_days_wk, edits_wk, open_opps, new_opps, accounts_owned,
+                  accounts_inherited_12mo, pct_accounts_inherited), \(x) replace_na(x, 0)),
+         tenure_group = if_else(tenure_mo <= 18, "18 months or less", "More than 18 months"),
+         pipeline_size = cut(rank(open_opps, ties.method = "first"), 3,
+                             labels = c("Smallest third", "Middle third", "Largest third")))
+
+# Interim adoption score: mean percentile rank of five behavior components (stand-in for the AO1 index)
+pct_rank <- function(x) rank(x, na.last = "keep") / sum(!is.na(x))
+rep_df <- rep_df |>
+  mutate(interim_score = 100 * rowMeans(cbind(pct_rank(login_days_wk), pct_rank(edits_wk),
+                                              pct_rank(pct_open_with_patient), pct_rank(1 - pct_stale90),
+                                              pct_rank(pct_new_qualified)), na.rm = TRUE))
+
+summary(select(rep_df, tenure_mo, login_days_wk, edits_wk, pct_login_days_no_edit,
+               month_end_share, open_opps, pct_stale90, accounts_owned, pct_accounts_inherited))
+```
+
+## Finding 1 — Logging in isn't the same as using Salesforce
+
+```{r}
+#| label: f1
+headline <- rep_df |> summarise(
+  reps = n(),
+  median_pct_login_days_no_edit = median(pct_login_days_no_edit, na.rm = TRUE),
+  median_login_days_wk = median(login_days_wk),
+  median_edits_wk = median(edits_wk))
+knitr::kable(headline, digits = 2)
+
+by_tenure <- rep_df |> group_by(tenure_group) |>
+  summarise(reps = n(), median_no_edit = median(pct_login_days_no_edit, na.rm = TRUE),
+            median_open_opps = median(open_opps), .groups = "drop")
+knitr::kable(by_tenure, digits = 2)
+```
+
+```{r}
+#| label: fig-no-edit
+#| fig-width: 12
+#| fig-height: 6.2
+set.seed(2026)  # reproducible jitter
+p4 <- ggplot(rep_df, aes(tenure_group, pct_login_days_no_edit)) +
+  geom_jitter(width = 0.12, height = 0, size = 2.6, alpha = 0.55, colour = BLUE) +
+  geom_crossbar(data = by_tenure, aes(y = median_no_edit, ymin = median_no_edit, ymax = median_no_edit),
+                width = 0.45, colour = ORANGE, linewidth = 0.9) +
+  geom_text(data = by_tenure, aes(y = median_no_edit, label = paste0("Median ", percent(median_no_edit, 1))),
+            nudge_x = 0.34, fontface = "bold", size = 4.6, hjust = 0) +
+  scale_y_continuous(labels = percent, limits = c(0, 1)) +
+  scale_x_discrete(labels = \(x) paste0(x, "\n(", by_tenure$reps[match(x, by_tenure$tenure_group)], " reps; median ",
+                                        round(by_tenure$median_open_opps[match(x, by_tenure$tenure_group)]), " open opps)")) +
+  labs(title = "On half of login days, reps make no meaningful record update",
+       subtitle = "Share of each rep's login days with no edit to stage, close date, patient, procedure, notes or deal details. Each dot is one rep.",
+       x = NULL, y = "Login days with no meaningful edit", caption = src_note) +
+  theme_cvrx
+p4
+ggsave(file.path(fig_dir, "04_login_days_without_edits.png"), p4, width = 12, height = 6.2, dpi = 200, bg = "white")
+```
+
+Newer reps also carry smaller pipelines, so tenure and workload overlap. The regression below separates them.
+
+## Finding 2 — Bigger pipelines go stale
+
+```{r}
+#| label: fig-stale
+#| fig-width: 12
+#| fig-height: 6.2
+by_size <- rep_df |> group_by(pipeline_size) |>
+  summarise(reps = n(), median_open = median(open_opps), median_stale = median(pct_stale90, na.rm = TRUE),
+            median_edits_wk = median(edits_wk), .groups = "drop")
+knitr::kable(by_size, digits = 2)
+
+p5 <- ggplot(by_size, aes(pipeline_size, median_stale)) +
+  geom_col(width = 0.6, fill = ORANGE) +
+  geom_text(aes(label = percent(median_stale, 1)), vjust = -0.5, fontface = "bold", size = 4.8) +
+  geom_text(aes(y = 0.03, label = paste0(format(round(median_edits_wk, 1), nsmall = 1), " edits/week")), colour = "white",
+            fontface = "bold", size = 4.2, vjust = 0) +
+  scale_x_discrete(labels = \(x) paste0(x, " of reps\n(median ", by_size$median_open[match(x, by_size$pipeline_size)], " open opps)")) +
+  scale_y_continuous(labels = percent, limits = c(0, 0.7), expand = expansion(mult = c(0, 0.02))) +
+  labs(title = "The biggest pipelines go stale most often",
+       subtitle = "Median share of open opportunities with no stage change in 90+ days (Delayed excluded), by pipeline size",
+       x = NULL, y = NULL, caption = src_note) +
+  theme_cvrx
+p5
+ggsave(file.path(fig_dir, "05_stale_pipeline_by_size.png"), p5, width = 12, height = 6.2, dpi = 200, bg = "white")
+```
+
+## Outcome: Luis's AO1 Adoption Index
+
+The AO2 outcome is the AO1 Salesforce Adoption Index from `DataPrep/DataPrep+Index.qmd` (Luis Berumen). That file scores each rep-month on four components (timeliness, completeness, workflow regularity, platform activity). Here each rep's score is the average of their four-component months, January–September 2026.
+
+To refresh it, render Luis's file and save its `monthly_index` table to `data/processed/ao1_monthly_index.csv`, for example by adding `readr::write_csv(monthly_index, "../data/processed/ao1_monthly_index.csv")` at the end. If that file isn't there, this analysis falls back to the interim score built above.
+
+```{r}
+#| label: ao1-index
+index_path <- c("data/processed/ao1_monthly_index.csv", "../data/processed/ao1_monthly_index.csv")
+index_path <- index_path[file.exists(index_path)][1]
+if (!is.na(index_path)) {
+  ao1 <- read_csv(index_path, show_col_types = FALSE) |>
+    filter(components_used == 4, !is.na(adoption_index)) |>
+    group_by(alias_key) |>
+    summarise(index_months = n(), adoption_index = mean(adoption_index), .groups = "drop")
+  rep_df <- rep_df |> mutate(alias_key = tolower(trimws(alias))) |> left_join(ao1, by = "alias_key")
+  OUTCOME <- "adoption_index"
+} else {
+  OUTCOME <- "interim_score"
+}
+cat("Outcome used:", OUTCOME, "| reps with a score:", sum(!is.na(rep_df[[OUTCOME]])), "\n")
+summary(rep_df[[OUTCOME]])
+
+# Does the barrier measure line up with the index?
+cor.test(rep_df$pct_login_days_no_edit, rep_df[[OUTCOME]], method = "spearman", exact = FALSE)
+```
+
+## Driver models (exploratory)
+
+Tenure and pipeline size are correlated, so each outcome is modeled on both together.
+
+```{r}
+#| label: models
+cor.test(rep_df$tenure_mo, rep_df$open_opps, method = "spearman", exact = FALSE)
+
+m_noedit <- lm(pct_login_days_no_edit ~ I(tenure_mo / 12) + log1p(open_opps), data = rep_df)
+m_stale  <- lm(pct_stale90 ~ I(tenure_mo / 12) + log1p(open_opps), data = rep_df)
+m_score  <- lm(reformulate(c("I(tenure_mo / 12)", "log1p(open_opps)", "pct_accounts_inherited", "pct_new_cpas"), OUTCOME), data = rep_df)
+
+lapply(list(no_edit = m_noedit, stale = m_stale, adoption = m_score), \(m) {
+  s <- summary(m); f <- s$fstatistic
+  list(coef = round(coef(s), 3), r2 = round(s$r.squared, 2), adj_r2 = round(s$adj.r.squared, 2),
+       model_p = round(pf(f[1], f[2], f[3], lower.tail = FALSE), 3), n = nobs(m))
+})
+```
+
+## Barrier checks that came back empty
+
+```{r}
+#| label: nulls
+rep_df |> summarise(
+  median_month_end_share = median(month_end_share, na.rm = TRUE),   # ~0.10 expected by chance
+  inherited_vs_score_rho = cor(pct_accounts_inherited, .data[[OUTCOME]], method = "spearman", use = "complete.obs")
+) |> knitr::kable(digits = 2)
+```
+
+## Notes and next steps
+
+- **Definitions are provisional.** The human-app list and the meaningful-field list match Luis's AO1 index. Confirm them with Prof. Moore (open questions 2 and 3 in the data dictionary).
+- **New fields in the refresh:** `Opps` now includes record-creation dates (patient, procedure, CPAS case), which could measure update timeliness for AO1. `acct_program_h` (account program health by month) is not used here.
+- **Outcome:** uses Luis's AO1 index when `data/processed/ao1_monthly_index.csv` exists; otherwise the interim score (mean percentile rank of five behavior components).
+- **Region:** left out of the models (3–9 reps per region).
+- **Refresh:** this version uses the Q3 refresh through 10/3/2026.
+- **Survey:** add the TAM/UTAUT constructs once IRB approves. The structural model explains little of the variation, which points to perceptions.
+
+```{r}
+#| label: save
+proc_dir <- file.path(dirname(dirname(xlsx_path)), "processed")   # data/processed (git-ignored)
+dir.create(proc_dir, showWarnings = FALSE, recursive = TRUE)
+write_csv(rep_df, file.path(proc_dir, "ao2_rep_dataset.csv"))
+```

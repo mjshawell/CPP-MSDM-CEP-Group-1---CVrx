@@ -1,0 +1,259 @@
+---
+title: "Account Ownership History — Exploratory Analysis"
+subtitle: "CVRx Salesforce Adoption (CEP Group 1) · Defense prep"
+author: "Mickyas Shawel (AO2)"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+    code-fold: show
+execute:
+  warning: false
+  message: false
+---
+
+## Purpose
+
+This file profiles the account ownership history extract (`CVRx_Data_100326act_ownership_h.csv`, pulled 10/3/26). Each row is one owner's assignment to one account, from a start date to an end date, flagged as either **Normal** (permanent owner) or **Open Territory** (temporary coverage while a territory is vacant).
+
+Why it matters for the project:
+
+- **AO2 (drivers and barriers):** account reassignment and open-territory periods are structural factors that may weaken record quality, whatever an individual rep thinks of Salesforce.
+- **AO4 (pilot):** accounts that change hands during the pilot could distort before/after comparisons.
+- **Data cleaning (Ch. 3):** this file documents concrete cleaning steps.
+
+All results are reported in aggregate. Owner aliases are never shown in outputs.
+
+## Setup
+
+```{r}
+#| label: setup
+library(dplyr)
+library(readr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+
+# Works when rendering (wd = analysis/) and when running chunks from the project root in Positron
+find_path <- function(p) {
+  for (cand in c(p, file.path("..", p))) if (file.exists(cand)) return(cand)
+  stop("Can't find ", p, ". Put the CSV in data/raw/ at the project root.")
+}
+raw_path <- find_path("data/raw/CVRx_Data_100326act_ownership_h.csv")
+fig_dir  <- if (dir.exists("analysis")) "analysis/figures" else "figures"
+dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+
+SNAPSHOT <- as.Date("2026-10-03")  # extract date
+
+# Chart style (validated categorical pair: blue = permanent, orange = open territory)
+BLUE <- "#257de0"; ORANGE <- "#f47230"
+theme_cvrx <- theme_minimal(base_size = 13) +
+  theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", size = 17),
+        plot.subtitle = element_text(colour = "grey40"),
+        plot.caption = element_text(colour = "grey45", size = 8.5, hjust = 0),
+        plot.title.position = "plot", plot.caption.position = "plot",
+        legend.position = "top", legend.justification = "left", legend.title = element_blank())
+src_note <- "Source: CVRx account ownership history (10/3/26 extract). Duplicates and rows without an owner removed."
+```
+
+## Import
+
+```{r}
+#| label: import
+raw <- read_csv(raw_path, col_types = cols(.default = col_character()), na = character())
+glimpse(raw)
+```
+
+## Data quality checks
+
+```{r}
+#| label: quality
+quality <- tibble(
+  check = c("Rows", "Exact duplicate rows", "Rows with no owner",
+            "Rows with no account alias", "Start date = 1/1/1900 (placeholder)",
+            "End date = 12/31/2099 (still active)"),
+  n = c(nrow(raw), sum(duplicated(raw)), sum(raw$OWNER_ALIAS == ""),
+        sum(raw$ACT_ALIAS == ""), sum(raw$ST_DT == "1/1/1900"),
+        sum(raw$END_DT == "12/31/2099"))
+)
+knitr::kable(quality, col.names = c("Check", "Rows"))
+```
+
+**Cleaning rules**
+
+1. Drop exact duplicate rows.
+2. Drop rows with no owner (the assignment can't be attributed).
+3. Keep rows with no account alias: the account ID is still valid.
+4. Treat 1/1/1900 as *start date not recorded*. These rows count toward ownership, but are left out of anything that needs a real date (assignments per year, open-territory length, current-owner tenure).
+5. Treat 12/31/2099 as *still active*. Open-territory periods still running are measured up to the snapshot date.
+
+```{r}
+#| label: clean
+own <- raw |>
+  distinct() |>
+  filter(OWNER_ALIAS != "") |>
+  mutate(
+    start = as.Date(ST_DT, "%m/%d/%Y"),
+    end   = as.Date(END_DT, "%m/%d/%Y"),
+    start_known = format(start, "%Y") != "1900",
+    is_ot = Coverage_Type == "Open Territory"
+  )
+
+stopifnot(all(own$start <= own$end))  # no reversed date ranges
+
+tibble(
+  accounts = n_distinct(own$ACT_ID),
+  owner_aliases_ever = n_distinct(own$OWNER_ALIAS),
+  owner_aliases_active_now = own |> filter(end >= SNAPSHOT) |> distinct(OWNER_ALIAS) |> nrow(),
+  rows_after_cleaning = nrow(own)
+) |> knitr::kable()
+```
+
+## Current coverage (as of 10/3/26)
+
+```{r}
+#| label: current
+current <- own |> filter(start <= SNAPSHOT, end >= SNAPSHOT)
+
+current_summary <- current |>
+  summarise(
+    accounts_covered = n_distinct(ACT_ID),
+    accounts_with_2plus_owners_now = sum(table(ACT_ID) > 1),
+    in_open_territory_now = n_distinct(ACT_ID[is_ot]),
+    owner_assigned_last_12mo = sum(start_known & start > SNAPSHOT - 365),
+    owner_assigned_last_6mo  = sum(start_known & start > SNAPSHOT - 182)
+  )
+knitr::kable(current_summary)
+```
+
+## Finding 1 — Reassignments rose sharply from 2024
+
+```{r}
+#| label: fig-reassign
+#| fig-width: 12
+#| fig-height: 6.2
+by_year <- own |>
+  filter(start_known) |>
+  mutate(year = as.integer(format(start, "%Y"))) |>
+  filter(year >= 2021) |>
+  count(year, Coverage_Type) |>
+  mutate(Coverage_Type = factor(Coverage_Type, c("Open Territory", "Normal"),
+                                c("Open Territory (temporary cover)", "Permanent owner (Normal)")))
+
+totals <- by_year |> group_by(year) |> summarise(n = sum(n))
+
+p1 <- ggplot(by_year, aes(factor(year), n, fill = Coverage_Type)) +
+  geom_col(width = 0.62, colour = "white", linewidth = 0.8) +
+  geom_text(data = totals, aes(factor(year), n, label = n), inherit.aes = FALSE,
+            vjust = -0.5, fontface = "bold", size = 4.5) +
+  scale_fill_manual(values = c("Open Territory (temporary cover)" = ORANGE,
+                               "Permanent owner (Normal)" = BLUE),
+                    breaks = c("Permanent owner (Normal)", "Open Territory (temporary cover)")) +
+  scale_x_discrete(labels = \(x) ifelse(x == "2026", "2026\n(through Oct 3)", x)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Account reassignments jumped from 2024 on",
+       subtitle = "New ownership assignments per year, by coverage type",
+       x = NULL, y = NULL, caption = src_note) +
+  theme_cvrx
+p1
+ggsave(file.path(fig_dir, "01_reassignments_by_year.png"), p1, width = 12, height = 6.2, dpi = 200, bg = "white")
+knitr::kable(pivot_wider(by_year, names_from = Coverage_Type, values_from = n))
+```
+
+**Read with care:** most of the earliest start dates are the 1900 placeholder, so changes before 2024 may simply not have been logged. Confirm with CVRx whether 2024 matches a reorganization or a change in how ownership was tracked.
+
+## Finding 2 — 7 in 10 accounts have changed hands
+
+```{r}
+#| label: fig-owners
+#| fig-width: 12
+#| fig-height: 6.2
+owners_per_acct <- own |>
+  group_by(ACT_ID) |>
+  summarise(owners = n_distinct(OWNER_ALIAS)) |>
+  mutate(bucket = factor(pmin(owners, 5), 1:5, c("1 owner", "2", "3", "4", "5 or more")))
+
+dist <- owners_per_acct |> count(bucket) |>
+  mutate(pct = n / sum(n), group = ifelse(bucket == "1 owner", "Never reassigned", "Reassigned at least once"))
+
+p2 <- ggplot(dist, aes(bucket, n, fill = group)) +
+  geom_col(width = 0.62) +
+  geom_text(aes(label = paste0(n, "  (", percent(pct, 1), ")")), vjust = -0.5, fontface = "bold", size = 4.5) +
+  scale_fill_manual(values = c("Never reassigned" = BLUE, "Reassigned at least once" = ORANGE)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "7 in 10 accounts have changed hands at least once",
+       subtitle = "Accounts by number of different owners on record",
+       x = NULL, y = NULL, caption = src_note) +
+  theme_cvrx
+p2
+ggsave(file.path(fig_dir, "02_owners_per_account.png"), p2, width = 12, height = 6.2, dpi = 200, bg = "white")
+```
+
+## Finding 3 — Open-territory gaps usually last about 2 months
+
+```{r}
+#| label: fig-ot
+#| fig-width: 12
+#| fig-height: 6.2
+ot <- own |>
+  filter(is_ot, start_known) |>
+  mutate(days = as.numeric(pmin(end, SNAPSHOT) - start),
+         length = cut(days, c(-1, 30, 90, 180, 365, Inf),
+                      c("Under 1 mo", "1–3 mo", "3–6 mo", "6–12 mo", "Over 1 yr")))
+
+ot_stats <- list(
+  median_days = median(ot$days),
+  accounts_ever_ot = n_distinct(own$ACT_ID[own$is_ot]),
+  share_ever_ot = n_distinct(own$ACT_ID[own$is_ot]) / n_distinct(own$ACT_ID)
+)
+
+p3 <- ggplot(count(ot, length), aes(length, n)) +
+  geom_col(width = 0.62, fill = ORANGE) +
+  geom_text(aes(label = n), vjust = -0.5, fontface = "bold", size = 4.5) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = sprintf("A typical open-territory gap lasts about 2 months (median %d days)", round(ot_stats$median_days)),
+       subtitle = sprintf("Open Territory periods by length; %d accounts (%s) have been in Open Territory at some point",
+                          ot_stats$accounts_ever_ot, percent(ot_stats$share_ever_ot, 1)),
+       x = NULL, y = "Open Territory periods",
+       caption = paste(src_note, "Ongoing periods measured to 10/3/26.")) +
+  theme_cvrx
+p3
+ggsave(file.path(fig_dir, "03_open_territory_duration.png"), p3, width = 12, height = 6.2, dpi = 200, bg = "white")
+```
+
+## Account-level features for AO2 / AO3 / AO4
+
+One row per account. Join these to the opportunity and field-edit tables by `ACT_ID` to test whether reassignment and open-territory time go with weaker record timeliness and completeness (AO2). The same features can serve as profiling variables (AO3) and as pilot exclusion rules (AO4).
+
+```{r}
+#| label: features
+acct_features <- own |>
+  group_by(ACT_ID) |>
+  summarise(
+    n_owners           = n_distinct(OWNER_ALIAS),
+    n_ot_periods       = sum(is_ot),
+    ever_open_territory = any(is_ot),
+    ot_days_total      = sum(ifelse(is_ot & start_known, as.numeric(pmin(end, SNAPSHOT) - start), 0)),
+    in_ot_now          = any(is_ot & start <= SNAPSHOT & end >= SNAPSHOT),
+    current_owner_start = suppressWarnings(max(start[start <= SNAPSHOT & end >= SNAPSHOT & start_known])),
+    .groups = "drop"
+  ) |>
+  mutate(current_owner_start = if_else(is.infinite(as.numeric(current_owner_start)), as.Date(NA), current_owner_start),
+         months_with_current_owner = round(as.numeric(SNAPSHOT - current_owner_start) / 30.4, 1),
+         reassigned_last_12mo = !is.na(months_with_current_owner) & months_with_current_owner < 12)
+
+summary(select(acct_features, n_owners, ot_days_total, months_with_current_owner))
+
+# Saved locally for joins; data/ is git-ignored and never pushed
+proc_dir <- file.path(dirname(dirname(raw_path)), "processed")
+dir.create(proc_dir, showWarnings = FALSE, recursive = TRUE)
+write_csv(acct_features, file.path(proc_dir, "account_ownership_features.csv"))
+```
+
+## Next steps
+
+- Join `account_ownership_features.csv` to the opportunity, stage-history and field-edit tables. Compare update timeliness and completeness for accounts with stable ownership versus reassigned or open-territory accounts.
+- Ask CVRx whether Open Territory accounts are covered by managers (ASDs) or left unassigned, and whether the jump in 2024 reflects a reorganization or a tracking change.
+- AO4: drop accounts reassigned during the pilot window from the before/after comparison, or flag them for separate analysis.

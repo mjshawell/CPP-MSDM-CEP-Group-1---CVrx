@@ -1,0 +1,202 @@
+---
+title: "AO2 · Where Salesforce Adoption Breaks Down"
+subtitle: "CVRx CEP Group 1 · Mickyas Shawel"
+format:
+  dashboard:
+    embed-resources: true
+    nav-buttons: []
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+# Run analysis/02-ao2-drivers.qmd first: it writes data/processed/ao2_rep_dataset.csv.
+# Only de-identified, rep-level measures go into this page (no aliases, no regions).
+library(dplyr)
+library(readr)
+library(readxl)
+library(plotly)
+
+find_path <- function(p) {
+  for (cand in c(p, file.path("..", p))) if (file.exists(cand)) return(cand)
+  stop("Can't find ", p, ". Run analysis/02-ao2-drivers.qmd first.")
+}
+reps <- read_csv(find_path("data/processed/ao2_rep_dataset.csv"), show_col_types = FALSE) |>
+  transmute(tenure_group, pipeline_size, tenure_mo, open_opps, edits_wk, login_days_wk,
+            pct_login_days_no_edit, pct_stale90, adoption_index, pct_accounts_inherited, pct_new_cpas) |>
+  mutate(tenure_group = factor(tenure_group, c("18 months or less", "More than 18 months")),
+         pipeline_size = factor(pipeline_size, c("Smallest third", "Middle third", "Largest third")))
+
+own <- read_excel(find_path("data/raw/CVRx_Data_100326.xlsx"), "act_ownership_h") |>
+  distinct() |> filter(!is.na(OWNER_ALIAS), OWNER_ALIAS != "") |>
+  mutate(start = as.Date(ST_DT), end = as.Date(END_DT))
+
+BLUE <- "#257de0"; ORANGE <- "#f47230"; GREY <- "#666666"
+pct <- function(x) paste0(round(100 * x), "%")
+font <- list(family = "Inter, Helvetica, Arial, sans-serif", size = 14)
+clean <- function(p) p |> config(displaylogo = FALSE,
+  modeBarButtonsToRemove = c("lasso2d", "select2d", "autoScale2d", "toggleSpikelines")) |>
+  layout(font = font, hoverlabel = list(font = font))
+
+by_tenure <- reps |> group_by(tenure_group) |>
+  summarise(n = n(), med = median(pct_login_days_no_edit, na.rm = TRUE),
+            open = round(median(open_opps)), .groups = "drop")
+by_size <- reps |> group_by(pipeline_size) |>
+  summarise(n = n(), stale = median(pct_stale90, na.rm = TRUE), open = round(median(open_opps)),
+            edits = median(edits_wk), .groups = "drop")
+# Same structural model as slide 15 (02-ao2-drivers.qmd)
+m <- lm(adoption_index ~ I(tenure_mo / 12) + log1p(open_opps) + pct_accounts_inherited + pct_new_cpas, data = reps)
+rho <- cor(reps$pct_login_days_no_edit, reps$adoption_index, method = "spearman", use = "complete.obs")
+```
+
+# Where it breaks down
+
+## Row {height=30%}
+
+```{r}
+#| content: valuebox
+#| title: "Login days, no meaningful edit"
+list(icon = "box-arrow-in-right", color = "primary",
+     value = pct(median(reps$pct_login_days_no_edit, na.rm = TRUE)))
+```
+
+```{r}
+#| content: valuebox
+#| title: !expr paste0("Newer reps' empty login days (vs. ", pct(by_tenure$med[2]), ")")
+list(icon = "person-badge", color = "info", value = pct(by_tenure$med[1]))
+```
+
+```{r}
+#| content: valuebox
+#| title: !expr paste0("Stale, largest pipelines (vs. ", pct(by_size$stale[1]), ")")
+list(icon = "hourglass-split", color = "warning", value = pct(by_size$stale[3]))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Territory Managers, Jan to Oct 2026"
+list(icon = "people", color = "secondary", value = nrow(reps))
+```
+
+## Row
+
+```{r}
+#| title: "On half of login days, reps make no meaningful update"
+set.seed(2026)
+pts <- reps |> mutate(x = as.numeric(tenure_group) + runif(n(), -0.15, 0.15))
+plot_ly() |>
+  add_markers(data = pts, x = ~x, y = ~pct_login_days_no_edit,
+              marker = list(color = BLUE, size = 10, opacity = 0.6, line = list(color = "white", width = 1)),
+              text = ~paste0("Tenure: ", round(tenure_mo), " months<br>",
+                             "Login days with no edit: ", pct(pct_login_days_no_edit), "<br>",
+                             "Open opportunities: ", open_opps, "<br>",
+                             "Adoption Index (AO1): ", round(adoption_index)),
+              hoverinfo = "text", name = "Rep") |>
+  add_segments(data = by_tenure, x = ~as.numeric(tenure_group) - 0.25, xend = ~as.numeric(tenure_group) + 0.25,
+               y = ~med, yend = ~med, line = list(color = ORANGE, width = 5),
+               text = ~paste0("Median: ", pct(med), " (", n, " reps)"), hoverinfo = "text", name = "Median") |>
+  add_annotations(data = by_tenure, x = ~as.numeric(tenure_group) + 0.27, y = ~med,
+                  text = ~paste("Median", pct(med)), showarrow = FALSE, xanchor = "left",
+                  font = list(size = 15, color = "#191919")) |>
+  layout(showlegend = FALSE,
+         xaxis = list(title = "", tickvals = 1:2, range = c(0.5, 2.7),
+                      ticktext = paste0(by_tenure$tenure_group, "<br>(", by_tenure$n, " reps; median ",
+                                        by_tenure$open, " open opps)")),
+         yaxis = list(title = "Login days, no meaningful edit", tickformat = ".0%", range = c(0, 1),
+                      gridcolor = "#e6e6e6")) |>
+  clean()
+```
+
+```{r}
+#| title: "The biggest pipelines go stale most often"
+plot_ly(by_size, x = ~pipeline_size, y = ~stale, type = "bar",
+        marker = list(color = ORANGE),
+        text = ~pct(stale), textposition = "outside", textfont = list(size = 15),
+        hovertext = ~paste0(pipeline_size, " of reps (", n, ")<br>",
+                            "Median open opportunities: ", open, "<br>",
+                            "Stale (no stage change in 90+ days): ", pct(stale), "<br>",
+                            "Meaningful edits per week: ", format(round(edits, 1), nsmall = 1)),
+        hoverinfo = "text") |>
+  layout(xaxis = list(title = "", ticktext = paste0(by_size$pipeline_size, "<br>(median ", by_size$open, " open opps)"),
+                      tickvals = by_size$pipeline_size),
+         yaxis = list(title = "Open opportunities with no stage change in 90+ days",
+                      tickformat = ".0%", range = c(0, 0.75), gridcolor = "#e6e6e6")) |>
+  clean()
+```
+
+# Link to AO1 index
+
+## Row
+
+```{r}
+#| title: !expr paste0("Reps with more empty login days score lower on the Adoption Index (correlation ", sprintf("%.2f", rho), ")")
+plot_ly(reps, x = ~pct_login_days_no_edit, y = ~adoption_index, color = ~tenure_group,
+        colors = c(ORANGE, BLUE), type = "scatter", mode = "markers",
+        marker = list(size = 11, opacity = 0.75, line = list(color = "white", width = 1)),
+        text = ~paste0(tenure_group, "<br>Login days with no edit: ", pct(pct_login_days_no_edit),
+                       "<br>Adoption Index: ", round(adoption_index),
+                       "<br>Open opportunities: ", open_opps),
+        hoverinfo = "text") |>
+  layout(xaxis = list(title = "Login days, no meaningful edit", tickformat = ".0%", gridcolor = "#e6e6e6"),
+         yaxis = list(title = "AO1 Adoption Index (average, Jan to Sep 2026)", gridcolor = "#e6e6e6"),
+         legend = list(orientation = "h", y = 1.08, x = 0)) |>
+  clean()
+```
+
+## Row {height=35%}
+
+```{r}
+#| content: valuebox
+#| title: "Index differences explained by structural factors"
+list(icon = "diagram-3", color = "light", value = pct(summary(m)$r.squared))
+```
+
+::: {.card title="What this means"}
+Structural factors (tenure, pipeline size, inherited accounts, CPAS use) explain **very little** of why some reps score higher on the Adoption Index, and none is statistically significant in the full model. The missing piece is likely **how reps see Salesforce** (useful, easy, or a burden), which the AO2 survey will measure once IRB approves it.
+:::
+
+# Account ownership (backup)
+
+## Row
+
+```{r}
+#| title: "Account reassignments jumped from 2024 on"
+yr <- own |> filter(format(start, "%Y") != "1900", start >= as.Date("2021-01-01")) |>
+  mutate(year = format(start, "%Y"), year = if_else(year == "2026", "2026 (to Oct 3)", year)) |>
+  count(year, Coverage_Type)
+plot_ly(yr, x = ~year, y = ~n, color = ~factor(Coverage_Type, c("Normal", "Open Territory"),
+                                                  c("Permanent owner", "Open Territory (temporary)")),
+        colors = c(BLUE, ORANGE), type = "bar",
+        hovertext = ~paste0(year, ": ", n, " assignments"), hoverinfo = "text") |>
+  layout(barmode = "stack", xaxis = list(title = ""), yaxis = list(title = "New ownership assignments", gridcolor = "#e6e6e6"),
+         legend = list(orientation = "h", y = 1.08, x = 0)) |>
+  clean()
+```
+
+```{r}
+#| title: "7 in 10 accounts have changed hands at least once"
+opa <- own |> group_by(ACT_ID) |> summarise(owners = n_distinct(OWNER_ALIAS)) |>
+  mutate(bucket = factor(pmin(owners, 5), 1:5, c("1 owner", "2", "3", "4", "5 or more"))) |>
+  count(bucket) |> mutate(share = n / sum(n))
+plot_ly(opa, x = ~bucket, y = ~n, type = "bar",
+        marker = list(color = c(BLUE, rep(ORANGE, 4))),
+        text = ~paste0(n, " (", pct(share), ")"), textposition = "outside",
+        hovertext = ~paste0(bucket, ": ", n, " accounts (", pct(share), ")"), hoverinfo = "text") |>
+  layout(xaxis = list(title = "Number of different owners on record"),
+         yaxis = list(title = "Accounts", gridcolor = "#e6e6e6")) |>
+  clean()
+```
+
+# About the data
+
+::: {.card title="Definitions and caveats"}
+- **Data:** CVRx Salesforce refresh through 10/3/2026; January–March logins from the July 2026 extract (the two files agree where they overlap).
+- **Reps:** 51 Territory Managers in the role for the full window, so everyone is measured over the same period.
+- **Meaningful edit:** a change to stage, close date, patient, procedure, procedure date, notes, amount, probability or purchase order (same list as the AO1 index). Logins count the browser and Salesforce apps only.
+- **Stale:** an open opportunity with no stage change in 90+ days ("Delayed" excluded).
+- **Adoption Index:** Luis Berumen's AO1 index (timeliness, completeness, workflow regularity, platform activity), averaged across each rep's scored months, January–September 2026.
+- **Caveats:** exploratory; about 50 reps; association, not cause. Definitions are provisional until CVRx confirms them. No rep names, aliases or regions appear on this page.
+:::

@@ -1,0 +1,568 @@
+---
+# Build: quarto render presentation/defense-slides.qmd (from the project root).
+# Figures: analysis/02-ao2-drivers.qmd (04, 05), analysis/04-defense-figures.R (06, 07).
+# Speaker view: press S. Aggregate results only; no aliases, regions or individual scores.
+format:
+  revealjs:
+    theme: [default, cvrx.scss]
+    embed-resources: true
+    slide-number: c/t
+    width: 1600
+    height: 900
+    margin: 0.06
+    transition: none
+    center: false
+    hash: true
+    footer: "CVRx Salesforce Adoption · Final Proposal Defense · Dec 3, 2026"
+    pagetitle: "CVRx Final Proposal Defense"
+    include-after-body: _dashboard-embed.html
+---
+
+
+## {.center}
+
+::: {style="text-align:center"}
+<div class="muted" style="font-size:0.7em; letter-spacing:0.1em; text-transform:uppercase;">Final Proposal Defense</div>
+
+<div style="font-size:2.3em; font-weight:800; color:#12355b; margin:0.3em 0; line-height:1.1;">Improving Meaningful Salesforce Adoption at CVRx</div>
+
+<div style="font-size:0.85em;">Mickyas Shawel · Luis Berumen · Tim Arana · Wenting Jiang</div>
+<div class="muted" style="font-size:0.7em; margin-top:0.4em;">Faculty Lead: Prof. Jacob Moore · December 3, 2026</div>
+
+::: {.flow style="margin-top:1.5em"}
+<span class="step">Introduction</span><span class="arrow">→</span><span class="step">Background</span><span class="arrow">→</span><span class="step">Data</span><span class="arrow">→</span><span class="step alt">AO1 to AO4</span><span class="arrow">→</span><span class="step">Next Steps & Q&A</span>
+:::
+:::
+
+::: notes
+**Wenting.** Good evening, everyone. We are Group 1, the CVRx Salesforce Adoption CEP team. Our project examines how CVRx can improve meaningful and consistent Salesforce use across its commercial field organization. Today, we will introduce the business problem, provide relevant company and data background, present our four connected analytics objectives, and conclude with our proposed next steps.
+:::
+
+## Salesforce is used inconsistently, so leadership can't fully rely on its data
+
+<span class="owner">Wenting</span>
+
+- Inconsistent documentation across field users
+- Incomplete or delayed account, activity, and opportunity updates
+- Limited visibility for coordination and management decisions
+- Need to measure **meaningful** adoption, not simply login frequency
+
+::: notes
+Salesforce is supposed to give CVRx one reliable place to track field activities and customer information. But right now, different team members may use the system in different ways. Some records may be incomplete or not updated on time, which makes it harder for leadership to understand what is happening in the field. It can also make coordination between the sales, clinical, and market-access teams more difficult. So, our project looks at meaningful Salesforce use, not just how often employees log in, but whether the information is complete, timely, and useful.
+:::
+
+## Four objectives move the project from measurement to intervention
+
+<span class="owner">Wenting</span>
+
+| Project objective | Analytics objective | Owner |
+|:--|:--|:--|
+| Measure current Salesforce adoption | **AO1:** Build a meaningful Adoption Index | Luis |
+| Identify adoption drivers and barriers | **AO2:** Analyze behavioral and organizational factors | Mickey |
+| Identify actionable user groups | **AO3:** Segment users by adoption patterns | Tim |
+| Improve and evaluate adoption | **AO4:** Pilot a targeted engagement campaign | Wenting |
+
+::: flow
+<span class="step">Measure</span><span class="arrow">→</span><span class="step">Explain</span><span class="arrow">→</span><span class="step">Segment</span><span class="arrow">→</span><span class="step alt">Intervene</span>
+:::
+
+::: notes
+Our four analytics objectives form one connected process. First, AO1 measures meaningful Salesforce adoption and establishes a baseline. Second, AO2 examines the drivers and barriers associated with stronger or weaker adoption. Third, AO3 uses those findings to identify actionable user segments with different support needs. Finally, AO4 uses the earlier results to design and evaluate a targeted engagement campaign. Together, the objectives move the project from understanding the current situation to testing a practical intervention.
+:::
+
+## Reliable Salesforce data can strengthen commercial coordination
+
+<span class="owner">Wenting</span>
+
+- More complete and timely Salesforce records
+- Better visibility into accounts, activities, and opportunities
+- Stronger coordination across commercial and clinical teams
+- Identify where users need training or workflow support
+- Target engagement strategies by user segment
+
+::: notes
+This project is significant because reliable Salesforce information supports coordination across CVRx's commercial organization. More complete and timely records can improve visibility into accounts, customer interactions, and opportunity activity. Our analysis can also identify where different user groups may need training, workflow support, or manager reinforcement. Finally, AO4 provides a structured way to test an engagement campaign before CVRx considers expanding it.
+:::
+
+## CVRx's strategy relies on aligned field execution and accurate Salesforce data
+
+<span class="owner">Tim</span>
+
+- **CVRx:** medical technology company specializing in cardiovascular neuromodulation
+- **Barostim:** FDA-approved therapy for appropriately indicated heart-failure patients
+- **Commercial model:** field sales, clinical specialists, physician education, reimbursement support
+- **Marketing:** digital patient education and healthcare-professional outreach
+- **Salesforce:** account management, opportunity tracking, field activity documentation
+
+::: note
+Source: CVRx 10-K and earnings release; CEP Report, Chapter 2.
+:::
+
+::: notes
+**Tim.** CVRx is a medical technology company focused on treating heart disease. Their main product, Barostim, is an FDA-approved device that helps certain patients with heart failure. Since it's a specialized treatment, CVRx works closely with doctors, hospitals, and field representatives to reach patients. They also use digital patient education and outreach to build awareness. Salesforce helps the company keep track of customer relationships, sales opportunities, and field activities. This connects to our project, which focuses on improving how employees use Salesforce.
+:::
+
+## Physician relationships, patient education and clinical support decide the market
+
+<span class="owner">Tim</span>
+
+- **Competition:** Impulse Dynamics (Optimizer Smart Mini) and larger cardiovascular device companies
+- **Differentiation:** Barostim uses a different treatment mechanism from competing heart-failure devices
+- **Customers:** hospitals, cardiologists, and cardiovascular treatment centers
+- **Patients:** individuals with heart failure who may qualify for Barostim
+- **Key challenge:** coordinating relationships among providers, hospitals, and patients
+
+::: notes
+CVRx competes with other heart-failure treatments, including devices from companies like Impulse Dynamics and larger medical device manufacturers. What makes Barostim different is how it works. Instead of directly stimulating the heart, it targets the nervous system. CVRx works mainly with hospitals, cardiologists, and treatment centers, while patients are the ones who benefit from the therapy. Because so many people are involved in the treatment process, strong communication and accurate customer information are important. That's where Salesforce plays a key role.
+:::
+
+## Innovative technology, but competition makes effective Salesforce use important
+
+<span class="owner">Tim</span>
+
+::: {.columns}
+::: {.column width="50%"}
+::: card
+<h4>Strengths</h4>
+Unique, FDA-approved Barostim technology<br>Specialized clinical expertise<br>Strong physician education and support
+:::
+::: {.card .orange}
+<h4>Opportunities</h4>
+Expand patient and hospital adoption<br>Increase physician and patient awareness<br>Improve Salesforce engagement and data quality
+:::
+:::
+::: {.column width="50%"}
+::: card
+<h4>Weaknesses</h4>
+Heavy reliance on one main product<br>Fewer resources than larger competitors<br>Gaps between Salesforce logins and meaningful updates
+:::
+::: {.card .orange}
+<h4>Threats</h4>
+Competition from larger medical device companies<br>Insurance and reimbursement challenges<br>Regulatory changes and new technologies
+:::
+:::
+:::
+
+::: notes
+Looking at our SWOT analysis, one of CVRx's biggest strengths is its unique Barostim technology and clinical expertise. A weakness is that the company relies heavily on one product and faces competition from much larger companies. There are opportunities to reach more patients, expand into more hospitals, and improve Salesforce use. At the same time, competition and insurance challenges remain major threats. For our project, the biggest opportunity is improving Salesforce adoption so the company can better track its activities and customer relationships.
+:::
+
+## CVRx's Salesforce data connects rep activity with the opportunities behind it
+
+<span class="owner">Luis</span>
+
+| Dataset | Records | What it provides |
+|:--|--:|:--|
+| Opps | 44,299 snapshot rows; 22,695 unique opportunities | Creation details and documentation flags |
+| OppStageHistory | 74,723 | Opportunity stage history |
+| OppFieldHist | 312,587 | Who edited which field and when |
+| UserLoginHist | 462,690 | Login dates, applications, and aliases |
+| roster | 266 role-period rows | Role, region, and employment/role dates |
+| Account ownership | 723 accounts; 1,966 history rows | Owner changes over time (October export) |
+
+::: note
+Opportunity and edit history begin in 2020. Common activity window: January 4 to October 3, 2026. History counts are distinct stored records, not confirmed distinct actions.
+:::
+
+::: notes
+**Luis.** CVRx gave us opportunities, stage history, field edits, logins, and the employee roster. Each table tells us something different. The edits and logins show activity, while the opportunity records show the information available. I combined the two exports given to us by CVRx without counting their overlap twice. For the monthly index, January through September have enough coverage. October only has three days, so I leave it out. Mickey also has a separate ownership-history analysis that can help explain adoption patterns.
+:::
+
+## One row per rep and month, with sources and exclusions kept clear
+
+<span class="owner">Luis</span>
+
+::: flow
+<span class="step">Import</span><span class="arrow">→</span><span class="step">Clean</span><span class="arrow">→</span><span class="step">Join</span><span class="arrow">→</span><span class="step alt">Aggregate</span>
+:::
+
+<div style="height:0.5em"></div>
+
+- Combine overlapping exports and keep both opportunity snapshots
+- Clean dates and aliases, then check repeated records
+- Match each activity to the person's REP role on that date
+- Flag missing identifiers, invalid dates, and overlapping roles
+- Keep reps with no recorded activity in the monthly table
+- De-identified aliases internally; aggregate results only in this presentation
+
+::: notes
+We first cleaned the dates and aliases so the tables could be matched consistently. Then we checked for repeated records and matched each activity to the role the person held at that time. That matters because someone's current role may be different from their earlier role. We summarized the activity by rep and month, including reps with no activity. We treat the supplied history as complete within its covered dates, and a month needs more than half its days covered. The rep also needs more than half the month covered by valid REP eligibility. We use de-identified aliases internally and show aggregate results in the presentation.
+:::
+
+## AO1: Meaningful adoption is the work done and the information kept, not logins
+
+<span class="owner">Luis</span>
+
+- **Objective:** a monthly baseline of meaningful Salesforce adoption for eligible reps
+- **System usage** (Burton-Jones & Straub, 2006): measure use relative to the person and task, not every login as equal
+- **IS success** (DeLone & McLean, 2003): system use and information quality are separate; regular access doesn't mean complete, current records
+- **Approach:** combine update timeliness, record completeness, workflow regularity and platform activity, keeping each component visible
+- **Connection:** the baseline for AO2 (adoption differences) and AO3 (user groups)
+
+::: notes
+The main idea behind AO1 is that logging in does not tell us the whole story. Burton-Jones and Straub helped me focus on the work someone completes in Salesforce. DeLone and McLean helped me separate using the system from the quality of the information in it. A rep could log in regularly but still have incomplete records. That is why my index looks at four areas instead of just activity. I also keep each component visible so we can see what is driving the score. This gives Mickey and Tim a baseline to build on in AO2 and AO3.
+:::
+
+## The preliminary index scores each eligible rep monthly on four components
+
+<span class="owner">Luis</span>
+
+| Component | Weight | Scoring rule (each 0 to 100) |
+|:--|--:|:--|
+| Update timeliness | 37.5% | New opportunities with an eligible edit by the credited rep by month-end ÷ eligible new opportunities |
+| Record completeness | 37.5% | Patient-link and known-insurance items present ÷ two items per scored opportunity |
+| Workflow regularity | 18.75% | Covered eligible weekdays with a selected edit ÷ covered eligible weekdays |
+| Platform activity | 6.25% | Covered eligible weekdays with a user-facing login ÷ covered eligible weekdays |
+| Customer-interaction documentation | Excluded | Note edits can't confirm calls or visits were documented; its proposed 20% is redistributed |
+
+::: note
+Unit of analysis: de-identified rep-month, January to September 2026.
+:::
+
+::: notes
+The index gives a rep a monthly score from zero to one hundred. Timeliness and completeness each receive 37.5 percent, editing regularity gets 18.75, and platform activity gets 6.25. Timeliness checks whether new opportunities received an update by month-end. Completeness checks patient linkage and known insurance. We excluded customer-interaction documentation because note edits cannot tell us whether calls or visits were properly documented. We redistributed its proposed 20 percent weight across the other four components instead of treating it as zero. One limitation is that completeness uses the latest records, so information could have been added later. These are proposed rules, and I show the components beside the overall score.
+:::
+
+## The monthly average varies: a baseline to investigate, not proof of improvement
+
+<span class="owner">Luis</span>
+
+![](../analysis/figures/06_ao1_monthly_index.png){width="88%" fig-alt="Line chart of the average Adoption Index by month, January to September 2026: 63.1, 68.1, 66.1, 73.9, 75.1, 73.4, 77.4, 71.1, 71.5."}
+
+::: note
+Reps without all four components are counted separately (1 to 10 per month) and excluded from this average.
+:::
+
+::: notes
+This is the first look at the monthly baseline. The average is 63.1 in January and 71.5 in September, with the highest shown in July at 77.4. I would not call that proof that adoption improved. The group changes by month, and completeness is based on the latest export, so older opportunities have had more time to be filled in. For this chart, I only use reps with all four components. Everyone else is counted separately, and any available partial scores are kept separate too. Next, we can look at which components explain the differences and use the baseline to support Mickey's AO2 analysis.
+:::
+
+## The survey is ready and waiting on IRB; AO2 starts now with Salesforce data
+
+<span class="owner">Mickey</span>
+
+- **Instrument:** Qualtrics, 8 to 10 minutes; 7 adoption constructs (Q2 to Q24, 5-point scale), a checklist of reasons records fall behind (Q25), 2 open-ended questions
+- **Who:** every active field user with Salesforce access; target of about **106 responses** (Green, 1991: 50 + 8 × 7 predictors)
+- **Status:** on hold pending IRB approval; planned for Spring 2027
+- **Meanwhile:** structural factors measured from CVRx's Salesforce data (next slides)
+
+::: notes
+**Mickey.** I'm Mickey, and I lead AO2, which asks why Salesforce adoption differs across users. Salesforce records show what reps do, but not why, so AO2 was designed around a field user survey. The instrument is built: about 8 to 10 minutes in Qualtrics, seven constructs drawn from TAM and UTAUT, a checklist of reasons records fall behind, and two open-ended questions. We'll invite every active field user, and to run the full model we're aiming for about 106 responses. The survey is on hold until IRB approval comes through, so we plan to field it in Spring. In the meantime, AO2 isn't waiting. We're starting with factors we can measure directly in CVRx's own Salesforce data, which I'll show in a moment.
+:::
+
+## AO2: Adoption depends on what reps believe and the conditions they work in
+
+<span class="owner">Mickey</span>
+
+::: {.columns}
+::: {.column width="60%"}
+::: card
+<h4>Perceptions (TAM, UTAUT)</h4>
+Perceived usefulness, ease of use, trust in Salesforce data
+:::
+::: card
+<h4>Work conditions (UTAUT, Task-Technology Fit)</h4>
+Manager support, training, workflow fit, administrative burden
+:::
+::: card
+<h4>Structural factors (Salesforce data)</h4>
+Role, region, tenure, workload, account reassignment
+:::
+:::
+::: {.column width="40%"}
+::: {.card .orange}
+<h4>H1</h4>
+Higher perceived usefulness → **higher** adoption
+:::
+::: {.card .orange}
+<h4>H2</h4>
+Higher administrative burden → **lower** adoption
+:::
+:::
+:::
+
+::: notes
+Our framework comes from three established models. The Technology Acceptance Model (Davis, 1989) says people adopt technology they find useful and easy to use. UTAUT (Venkatesh et al., 2003) adds that the environment matters too: manager support, training, and what colleagues expect. Task-Technology Fit (Goodhue & Thompson, 1995) asks whether the tool actually fits the work. Research on sales teams specifically (Avlonitis & Panagopoulos, 2005) found perceived usefulness and supervisor support were key to CRM acceptance. From that we test two hypotheses. H1: reps who see Salesforce as more useful show higher adoption. H2: reps who feel more administrative burden show lower adoption. We also add structural factors we can measure directly, like role, tenure, workload, and how often accounts change hands.
+:::
+
+## Two tracks feed one model; structural factors alone explain little
+
+<span class="owner">Mickey</span>
+
+- **Outcome:** each rep's AO1 Adoption Index, averaged January to September 2026
+- **Track 1, running now:** 51 Territory Managers, 1/4 to 10/3/2026; regression on tenure, pipeline size, inherited accounts and CPAS use
+- **Track 2, after IRB:** reliability check (Cronbach's α ≥ 0.70) → group comparisons → regression on the 7 survey constructs. H1 supported if usefulness is positive and significant; H2 if burden is negative and significant
+- **Backup:** if survey answers can't be linked to Salesforce records, use self-reported update frequency (B1) and satisfaction (Q26) as outcomes
+
+::: {.columns style="margin-top:0.3em"}
+::: {.column width="30%"}
+<div class="big orange">R² ≈ 0.08</div>
+:::
+::: {.column width="70%" .small}
+Track 1 early result: structural factors explain under a tenth of the difference between reps, and none is statistically significant. The missing piece is likely perceptions.
+:::
+:::
+
+::: notes
+AO2's outcome is Luis's Adoption Index, and we explain it in two tracks. Track one is already running on CVRx's Salesforce data: 51 Territory Managers who were in the role from January through early October. We modeled adoption on tenure, pipeline size, inherited accounts and use of the prior-authorization team. The early result is striking: together, those structural factors explain less than a tenth of the difference between reps on Luis's index, and none of them is statistically significant. That tells us the missing piece is likely perceptions, which is what track two measures. Once IRB approves the survey, we'll check that each construct is reliable, then add all seven to the model. H1 is supported if usefulness has a positive, significant effect; H2 if burden has a negative one. Either way, these are associations, not proof of cause.
+:::
+
+## Where adoption breaks down: logins without updates, and big pipelines going stale
+
+<span class="owner">Mickey</span>
+
+::: {.columns}
+::: {.column width="50%"}
+![](../analysis/figures/04_login_days_without_edits.png){width="100%" fig-alt="Share of login days with no meaningful edit: 60% for reps at 18 months or less versus 50% for longer-tenured reps."}
+
+::: small
+**52%** of a typical rep's login days include no meaningful update. Newer reps: **60% vs. 50%** (holds after pipeline size, p ≈ 0.01). More empty days, lower index (ρ = −0.49).
+:::
+:::
+::: {.column width="50%"}
+![](../analysis/figures/05_stale_pipeline_by_size.png){width="100%" fig-alt="Share of open opportunities with no stage change in 90+ days: 37%, 42% and 64% for the smallest, middle and largest pipelines."}
+
+::: small
+Largest pipelines (median 77 open): **64%** stale 90+ days vs. **37%** for the smallest. They don't edit more than mid-sized pipelines (9.0 vs. 10.1 a week).
+:::
+:::
+:::
+
+::: note
+Exploratory, 51 Territory Managers, 1/4 to 10/3/2026. Checked and not found: month-end batching; inherited accounts linked to lower adoption. "Meaningful edit" uses the same 9 fields as the AO1 index.
+:::
+
+::: notes
+So where does adoption break down? We looked at 51 Territory Managers from January through early October. First, logging in isn't the same as using Salesforce. On a typical rep's login days, about half include no meaningful update: no change to stage, close date, patient, procedure, notes or deal details. That's the gap Professor Moore described: leadership sees logins, not work. Newer reps show it more, 60% versus 50%, and that holds even after we account for their smaller pipelines. Second, the biggest pipelines go stale. For reps carrying the most open opportunities, nearly two-thirds have had no stage change in 90 days, compared with about a third for the smallest pipelines, and those reps aren't editing any more than reps with mid-sized pipelines. That looks like a capacity barrier. We also checked month-end batching and inherited accounts and found nothing. So the records show where adoption breaks down, but not why. That's what the survey will tell us.
+
+(The live dashboard is on the next slide.)
+
+Caveat: logins for January to March come from the July extract; April to October from the refresh. The 9-field definition is pending Prof. Moore's confirmation.
+:::
+
+## Explore the AO2 data live {.dashboard-slide}
+
+<span class="owner">Mickey</span>
+
+<div class="dash-wrap"><iframe id="ao2dash" class="dash" title="AO2 interactive dashboard"></iframe></div>
+
+<script>
+// The dashboard is packed into this deck by embed-dashboard.R and opened when the slide is shown.
+(function () {
+  function load() {
+    var f = document.getElementById('ao2dash');
+    if (!f || f.getAttribute('src')) return;
+    var d = document.getElementById('ao2dash-data');
+    var b64 = d ? d.textContent.trim() : '';
+    if (!b64) { f.srcdoc = '<p style="font-family:sans-serif">Dashboard not embedded. Render analysis/03-ao2-dashboard.qmd, then re-render the deck.</p>'; return; }
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    f.src = URL.createObjectURL(new Blob([bytes], { type: 'text/html' }));
+  }
+  function check(e) { if (e.currentSlide && e.currentSlide.querySelector('#ao2dash')) load(); }
+  function hook() {
+    Reveal.on('slidechanged', check);
+    if (Reveal.isReady && Reveal.isReady()) check({ currentSlide: Reveal.getCurrentSlide() });
+    else Reveal.on('ready', check);
+  }
+  // reveal.js loads after this script, so wait for the page before hooking in.
+  window.addEventListener('load', function () { if (window.Reveal) hook(); else load(); });
+})();
+</script>
+
+::: notes
+**30-second demo, then move on.** Hover a dot on the login-days chart to show one rep's share without naming anyone, then switch to the "Link to AO1 index" tab to show the −0.49 relationship. Say: "This is the same data as the last slide; you can explore it after the session." If the dashboard doesn't load, skip this slide: slide 16 already has every number.
+:::
+
+## AO3: Users engage differently, so support should be targeted
+
+<span class="owner">Tim</span>
+
+- **Objective:** identify groups of Salesforce users based on adoption and engagement patterns
+- **AO1 connection:** use the Adoption Index to understand overall adoption
+- **AO2 connection:** use the drivers and barriers analysis to explain differences between groups
+- **Expected outcome:** targeted engagement strategies based on each group's needs
+
+::: notes
+**Tim.** Now moving on to AO3, my focus is on identifying different groups of Salesforce users. Not everyone uses Salesforce the same way, so the goal is to understand those differences. I'll use Luis's Adoption Index to measure adoption levels and Mickey's analysis to better understand what might be causing those differences. From there, we can identify groups that may need different types of support. The goal is to help CVRx improve Salesforce engagement with a more targeted approach.
+:::
+
+## Activity data plus AO1 and AO2 findings will define the user groups
+
+<span class="owner">Tim</span>
+
+::: {.columns}
+::: {.column width="50%"}
+::: card
+<h4>Primary: K-means clustering</h4>
+Groups users with similar activity patterns, using login frequency and meaningful record edits. Checked for reliability given the small sample.
+:::
+::: {.card .orange}
+<h4>Backup: rule-based segmentation</h4>
+Groups defined by activity thresholds if clustering isn't reliable.
+:::
+:::
+::: {.column width="50%" .small}
+**Data sources**
+
+- AO1 Adoption Index
+- Salesforce activity: logins, record edits, workflow consistency
+- AO2 drivers and barriers analysis
+
+**Variables**
+
+- Clustering: login frequency, meaningful edits
+- Describe segments: Adoption Index (AO1)
+- Explain segments: tenure, workload, barriers (AO2); region and survey when available
+:::
+:::
+
+::: notes
+For AO3, my main method will be K-means clustering, which groups users based on similar Salesforce activity. I'll focus on login frequency and meaningful record updates. If the data doesn't support reliable clusters, I'll use rule-based segmentation instead. I'll then use Luis's Adoption Index to compare the groups. Mickey's early findings also show differences in Salesforce activity among newer reps and those managing larger workloads. I'll use these findings to better understand the groups and identify which users may benefit from different types of support.
+:::
+
+## Reps with similar login rates can have very different update rates
+
+<span class="owner">Tim</span>
+
+![](../analysis/figures/07_ao3_logins_vs_updates.png){width="88%" fig-alt="Scatter plot of 52 reps: share of weekdays with a login versus share with a meaningful update; positive trend with wide spread at similar login rates."}
+
+::: note
+52 representatives with nine monthly observations (January to September 2026). Exploratory; segments not yet confirmed.
+:::
+
+::: notes
+For this early look, I compared how often representatives log into Salesforce with how often they make meaningful updates. Each dot represents one representative. We can see that people who log in more often generally make more updates. But what's interesting is that some representatives have similar login activity while making very different numbers of updates. This suggests there may be different patterns of Salesforce engagement. These aren't confirmed groups yet, but this gives us a starting point for testing our clustering method and identifying where different types of support may be needed.
+:::
+
+## AO4 turns identified adoption gaps into a targeted pilot
+
+<span class="owner">Wenting</span>
+
+::: {.columns}
+::: {.column width="45%"}
+**What the data already show**
+
+::: card
+<span class="big">52%</span><br><span class="small">of a typical rep's login days include no meaningful update</span>
+:::
+::: {.card .orange}
+<span class="big orange">64% vs. 37%</span><br><span class="small">open opportunities with no stage change in 90+ days, largest vs. smallest pipelines</span>
+:::
+:::
+::: {.column width="55%" .small}
+**Target behavior:** timely stage updates for open opportunities
+
+**Potential target users:** newer reps; reps managing larger pipelines; final group refined through AO3
+
+**Campaign:** short workflow demonstration · stage-update job aid · role-specific reminders · manager reinforcement
+
+**Primary outcomes:** update-timeliness component; overall AO1 Adoption Index
+:::
+:::
+
+::: note
+Exploratory AO2 findings; 51 Territory Managers.
+:::
+
+::: notes
+**Wenting.** Finally, here is my AO4 part. AO4 turns the findings from AO1 through AO3 into a targeted campaign. Our early analysis shows that many login days do not include meaningful updates, especially among newer reps and reps with larger pipelines. Based on these findings, the pilot may focus on timely opportunity-stage updates. The campaign could include short demonstrations, reminders, job aids, and manager follow-up.
+:::
+
+## An eight-week matched pilot will test whether behavior improves
+
+<span class="owner">Wenting</span>
+
+::: flow
+<span class="step">Baseline</span><span class="arrow">→</span><span class="step alt">8-week campaign</span><span class="arrow">→</span><span class="step">Follow-up</span>
+:::
+
+::: {.columns style="margin-top:0.6em"}
+::: {.column width="50%"}
+::: card
+<h4>Pilot group</h4>
+Receives the targeted campaign
+:::
+::: card
+<h4>Comparison group</h4>
+No campaign during the pilot. Matched on AO3 segment, region, tenure, workload and baseline Adoption Index
+:::
+:::
+::: {.column width="50%"}
+**Difference-in-differences**
+
+::: formula
+(Pilot<sub>after</sub> − Pilot<sub>before</sub>) − (Comparison<sub>after</sub> − Comparison<sub>before</sub>)
+:::
+
+**Outcomes:** timely stage-update rate; AO1 Adoption Index
+:::
+:::
+
+::: notes
+To evaluate the campaign, we propose an eight-week pilot with a matched comparison group. We will compare changes in stage-update timeliness and the Adoption Index before and after the campaign. If the pilot group improves more than the comparison group, that would provide stronger evidence of campaign impact. If no comparison group is available, we will use a simple before-and-after analysis without making a causal claim.
+:::
+
+## AO1 provides a nine-month pre-campaign baseline for AO4
+
+<span class="owner">Wenting</span>
+
+![](../analysis/figures/06_ao1_monthly_index.png){width="88%" fig-alt="Line chart of the average Adoption Index by month, January to September 2026, used as the pre-campaign baseline."}
+
+::: notes
+This chart shows the monthly Adoption Index from January through September, before any campaign begins. The score increased from 63.1 in January to a peak of 77.4 in July, and then declined to 71.5 in September. This variation gives us a useful baseline, but it does not prove sustained improvement. After the pilot, we will compare the results against this baseline using the same measures.
+:::
+
+## Spring builds the evidence; Summer tests a fix
+
+<span class="owner">Mickey</span>
+
+::: {.columns}
+::: {.column width="50%"}
+::: card
+<h4>Spring 2027</h4>
+Field the survey (pending IRB) · join ownership history to opportunity data · run AO2 models · build AO3 segments · finalize the pilot plan with CVRx
+:::
+::: {.card .orange}
+<h4>Summer 2027</h4>
+Run the pilot (at least 8 weeks) · impact assessment · Power BI adoption dashboard · final presentation
+:::
+:::
+::: {.column width="50%" .small}
+**Limitations**
+
+- Survey timing depends on IRB
+- Results show association, not cause
+- De-identified data limits individual-level linking
+- Early ownership history may be incomplete
+- A small field team limits model size
+:::
+:::
+
+::: notes
+**Mickey.** To close, here's what comes next. In Spring, we field the survey once IRB approves it, join the ownership history to the opportunity data, run the AO2 models, build Tim's segments, and finalize the pilot plan with CVRx. In Summer, Wenting's pilot runs for at least eight weeks, then we measure its impact and deliver the Power BI dashboard. We're also clear about our limits. The survey depends on IRB timing. Our results show associations, not causes. De-identified data limits how much we can link at the individual level. The early ownership history may be incomplete. And a small field team limits how many factors we can model at once. Thank you; we're happy to take questions.
+:::
+
+## Questions?
+
+::: refs
+Avlonitis, G. J., & Panagopoulos, N. G. (2005). Antecedents and consequences of CRM technology acceptance in the sales force. *Industrial Marketing Management, 34*(4), 355–368.
+
+Burton-Jones, A., & Straub, D. W. (2006). Reconceptualizing system usage: An approach and empirical test. *Information Systems Research, 17*(3), 228–246.
+
+Davis, F. D. (1989). Perceived usefulness, perceived ease of use, and user acceptance of information technology. *MIS Quarterly, 13*(3), 319–340.
+
+DeLone, W. H., & McLean, E. R. (2003). The DeLone and McLean model of information systems success: A ten-year update. *Journal of Management Information Systems, 19*(4), 9–30.
+
+Goodhue, D. L., & Thompson, R. L. (1995). Task-technology fit and individual performance. *MIS Quarterly, 19*(2), 213–236.
+
+Green, S. B. (1991). How many subjects does it take to do a regression analysis? *Multivariate Behavioral Research, 26*(3), 499–510.
+
+Venkatesh, V., Morris, M. G., Davis, G. B., & Davis, F. D. (2003). User acceptance of information technology: Toward a unified view. *MIS Quarterly, 27*(3), 425–478.
+
+CVRx, Inc. Form 10-K and earnings releases. CVRx Salesforce data extracts (July and October 2026), de-identified.
+:::
+
+::: notes
+**All.** Thank you. We're happy to take questions.
+:::

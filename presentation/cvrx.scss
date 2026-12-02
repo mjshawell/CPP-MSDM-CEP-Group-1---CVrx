@@ -1,0 +1,40 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: "Helvetica Neue", Helvetica, Arial, sans-serif;
+$presentation-font-size-root: 30px;
+$body-color: #1f2933;
+$link-color: #257de0;
+$presentation-heading-color: #12355b;
+$presentation-heading-font-weight: 700;
+$presentation-h2-font-size: 1.45em;
+
+/*-- scss:rules --*/
+.reveal h2:empty { display: none; }
+.reveal h2 { padding-right: 4.5em; border-bottom: 4px solid #f47230; padding-bottom: 0.2em; margin-bottom: 0.6em; }
+.reveal .owner { position: absolute; top: -0.2em; right: 0; font-size: 0.5em; color: #257de0;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.reveal .small { font-size: 0.85em; }
+.reveal .xsmall { font-size: 0.6em; }
+.reveal .muted { color: #6b7280; }
+.reveal .note { font-size: 0.6em; color: #6b7280; margin-top: 0.6em; }
+.reveal table { font-size: 0.8em; }
+.reveal table th { background: #12355b; color: white; }
+.reveal table td, .reveal table th { padding: 0.25em 0.6em !important; }
+.reveal .flow { display: flex; gap: 0.5em; align-items: center; justify-content: center; margin-top: 0.8em; }
+.reveal .flow .step { background: #257de0; color: white; padding: 0.45em 0.9em; border-radius: 8px;
+  font-weight: 700; font-size: 0.8em; text-align: center; }
+.reveal .flow .step.alt { background: #f47230; }
+.reveal .flow .arrow { color: #9ca3af; font-size: 1.1em; font-weight: 700; }
+.reveal .card { background: #f3f6fa; border-left: 6px solid #257de0; padding: 0.5em 0.8em; margin-bottom: 0.4em;
+  border-radius: 4px; }
+.reveal .card.orange { border-left-color: #f47230; }
+.reveal .card h4 { margin: 0 0 0.2em 0; font-size: 0.85em; color: #12355b; }
+.reveal .big { font-size: 2.2em; font-weight: 800; color: #257de0; line-height: 1; }
+.reveal .big.orange { color: #f47230; }
+.reveal .formula { background: #12355b; color: white; padding: 0.5em 0.8em; border-radius: 8px;
+  font-size: 0.8em; text-align: center; margin: 0.4em 0; }
+.reveal .swot td { width: 50%; vertical-align: top; }
+.reveal .refs p { font-size: 0.68em; margin: 0.25em 0; padding-left: 2em; text-indent: -2em; }
+.reveal .title-slide h1 { color: #12355b; }
+.reveal .dashboard-slide h2 { margin-bottom: 0.3em; }
+.reveal .dash-wrap { width: 100%; height: 700px; overflow: hidden; border: 1px solid #d1d5db; border-radius: 6px; }
+.reveal iframe.dash { width: 100%; height: 100%; border: 0; }

@@ -1,0 +1,24 @@
+# CVRx data is confidential: keep it local, never push to GitHub
+data/
+*.csv
+*.xlsx
+*.xls
+# Luis's master workbook lives in DataPrep/ locally; keep it out of Git
+DataPrep/CVRx-DataMaster.xlsx
+
+# Rendered/derived outputs
+analysis/*_files/
+analysis/*.html
+
+# OS / IDE
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.positron/
+
+/.quarto/
+**/*.quarto_ipynb
+presentation/*.html
+presentation/*_files/
+presentation/_dashboard-embed.html
