@@ -1,16 +1,37 @@
 ---
 title: "Improving Salesforce Adoption and Field Engagement at CVRx"
-subtitle: "MSDM Culminating Experience Project · Initial Proposal Presentation"
+subtitle: "MSDM Culminating Experience Project · Group 1"
 author: "Mickyas Shawel, Luis Berumen, Tim Arana, Wenting Jiang"
-date: 2026-10-20
+date: 2026-12-03
+toc: true
 ---
 
-## Presentation slides
+This page brings together our Final Proposal Defense and our CEP report. Faculty Lead: Prof. Jacob Moore.
 
-::: slides-embed
-<iframe src="https://docs.google.com/presentation/d/e/2PACX-1vTMbYDFM32-6_8Tr9wAIk7dtQTX9ldFSaElkSkgqGJlCJOipVmH1fDpsRjBgrYFyhuSph7Dpb3VA4To/pubembed?start=false&amp;loop=false&amp;delayms=3000" frameborder="0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true">
-
-</iframe>
+::: callout-note
+The defense slides and report use CVRx data (team-level results only). Only people the deck is shared with can view the slides below. Keep this site private.
 :::
 
-[Open the slides in a new tab](https://docs.google.com/presentation/d/e/2PACX-1vTMbYDFM32-6_8Tr9wAIk7dtQTX9ldFSaElkSkgqGJlCJOipVmH1fDpsRjBgrYFyhuSph7Dpb3VA4To/pub?start=false&loop=false&delayms=3000){target="_blank"}
+## Final Proposal Defense (December 3, 2026)
+
+::: slides-embed
+<iframe src="https://docs.google.com/presentation/d/1gf1IRE3voGzapZebCWYtmkvPe95iiR_aJf63SCpo4A8/preview" allowfullscreen="true"></iframe>
+:::
+
+[Open the defense slides in a new tab](https://docs.google.com/presentation/d/1gf1IRE3voGzapZebCWYtmkvPe95iiR_aJf63SCpo4A8/edit?usp=sharing){target="_blank"}. The live AO2 dashboard (slide 17) is in `presentation/defense-slides.html`.
+
+## CEP report
+
+::: report-embed
+<iframe src="CEP-Final-Report/Group-1-CEP-Final-Report.html" title="CVRx CEP report"></iframe>
+:::
+
+[Open the report in a new tab](CEP-Final-Report/Group-1-CEP-Final-Report.html){target="_blank"}
+
+## Earlier: Initial Proposal Presentation (October 20, 2026)
+
+::: slides-embed
+<iframe src="https://docs.google.com/presentation/d/e/2PACX-1vTMbYDFM32-6_8Tr9wAIk7dtQTX9ldFSaElkSkgqGJlCJOipVmH1fDpsRjBgrYFyhuSph7Dpb3VA4To/pubembed?start=false&amp;loop=false&amp;delayms=3000" allowfullscreen="true"></iframe>
+:::
+
+[Open the initial proposal slides in a new tab](https://docs.google.com/presentation/d/e/2PACX-1vTMbYDFM32-6_8Tr9wAIk7dtQTX9ldFSaElkSkgqGJlCJOipVmH1fDpsRjBgrYFyhuSph7Dpb3VA4To/pub?start=false&loop=false&delayms=3000){target="_blank"}

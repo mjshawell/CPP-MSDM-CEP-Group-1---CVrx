@@ -3,7 +3,13 @@ project:
   output-dir: _site
 
 website:
-  title: "CVRx Initial Proposal"
+  title: "CVRx CEP · Group 1"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: CEP-Final-Report/Group-1-CEP-Final-Report.qmd
+        text: Report
 
 format:
   html:
