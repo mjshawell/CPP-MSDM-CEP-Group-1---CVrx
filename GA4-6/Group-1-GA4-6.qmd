@@ -1,0 +1,523 @@
+---
+title: "Milestone 6: Looker Studio Dashboard v1"
+subtitle: "Executive-Friendly E-commerce Performance Dashboard"
+author:
+  - Timothy Arana
+  - Mickyas Shawel
+  - Luis Berumen Leal
+  - Wenting Jiang
+date: "December 16, 2026"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    number-sections: true
+    embed-resources: true
+    code-copy: true
+    fig-align: center
+---
+
+**Course:** IBM 6500
+
+**Team:** Group 1 | CVRx
+
+**Deliverable:** GA4-6 | Looker Studio Dashboard v1
+
+**Data Source:** Google Merchandise Store GA4 Demo Data
+
+::: {.callout-important}
+## Interactive Dashboard
+
+[**Open the Group 1 E-commerce Performance Dashboard**](https://datastudio.google.com/reporting/6db0c6a6-e6aa-4a77-8ef4-5dc2bdbedcd4)
+
+The dashboard provides interactive date, acquisition channel, and device controls for exploring e-commerce performance.
+:::
+
+# Introduction and Purpose
+
+The purpose of this milestone is to develop an executive-friendly descriptive analytics dashboard that allows stakeholders to monitor key performance indicators, identify trends, compare acquisition channels, and evaluate purchase-stage activity.
+
+The dashboard was developed using Google Looker Studio, now called Data Studio, and connects directly to the BigQuery Analytics Mart created in Milestone 5.
+
+Because our CEP focuses on Salesforce adoption rather than website analytics, Google Merchandise Store demonstration data is used for this assignment. The findings are intended to demonstrate analytical and reporting capabilities and do not represent actual CVRx performance.
+
+## Business Questions
+
+The dashboard addresses the following business questions:
+
+- How much website traffic is generated, and how does it change over time?
+- Which acquisition channels generate the most traffic, transactions, and revenue?
+- How effectively does the website convert sessions into purchases?
+- How does purchase conversion performance differ across devices?
+- How does shopping-stage activity vary across device categories?
+
+These questions align with the e-commerce reporting objectives established in Milestone 5.
+
+# Data Source and Analytics Mart
+
+## Data Source Overview
+
+The dashboard uses the GA4 sample e-commerce export available through Google BigQuery.
+
+The Analytics Mart developed in Milestone 5 transforms raw event-level records into reusable session-level and daily reporting views. This reduces query complexity and supports consistent metric calculations across dashboard components.
+
+| Data Source Information | Details |
+|---|---|
+| Original dataset | Google Merchandise Store GA4 sample export |
+| Platform | Google BigQuery |
+| Project ID | `project-43a85111-ce01-47de-bc4` |
+| Dataset | `analytics_mart` |
+| Primary view | `mart_daily_kpis` |
+| Supporting view | `mart_sessions` |
+| Reporting start date | November 1, 2020 |
+| Reporting end date | January 31, 2021 |
+| Date coverage | 92 days |
+| Total sessions | 360,129 |
+| Daily mart rows | 1,649 |
+| Visualization platform | Google Looker Studio |
+
+## Analytics Mart Structure
+
+The Analytics Mart contains two reusable BigQuery views.
+
+| View | Grain | Purpose |
+|---|---|---|
+| `mart_sessions` | One row per session | Session-level analysis and detailed breakdowns |
+| `mart_daily_kpis` | One row per date, channel group, and device category | Aggregated dashboard reporting |
+
+The dashboard uses `mart_daily_kpis` as its primary and sole reporting source.
+
+This view contains aggregated session counts, engagement indicators, purchase-stage counts, transactions, and revenue.
+
+The session-level view remains available for future analysis involving landing pages, countries, and distinct users across reporting periods.
+
+## Data Source Quality
+
+Milestone 5 validation confirmed that the daily KPI view contains 1,649 unique reporting groups and reconciles to the underlying session-level view.
+
+The mart covers all 92 days in the reporting period without gaps and contains 360,129 distinct sessions.
+
+Using this reporting structure allows Looker Studio to calculate metrics without repeatedly extracting nested event parameters or performing complex event-level transformations.
+
+# Dashboard Design and KPI Logic
+
+## Dashboard Structure
+
+The dashboard uses a single-page executive layout organized into four main analytical areas:
+
+- Executive KPI scorecards
+- Traffic trends and acquisition performance
+- Device conversion and purchase-stage activity
+- Metric definitions and limitations
+
+Interactive controls allow stakeholders to explore these areas across different dates, acquisition channels, and device categories.
+
+## North Star KPI
+
+::: {.callout-note}
+## Purchase Conversion Rate
+
+The North Star KPI is Purchase Conversion Rate, consistent with the measurement framework established in Milestone 5.
+
+It measures the percentage of sessions containing at least one purchase event.
+
+The overall purchase conversion rate is **1.35%**.
+:::
+
+Purchase Conversion Rate was selected because it measures how effectively website traffic results in purchase activity.
+
+Revenue and transactions provide additional commercial context, while sessions and engaged sessions help stakeholders investigate changes in traffic and engagement.
+
+## Core KPI Scorecards
+
+| KPI | Calculation | Classification |
+|---|---|---|
+| Purchase Conversion Rate | Purchasing sessions / total sessions | North Star |
+| Total Sessions | `SUM(sessions)` | Diagnostic |
+| Engaged Sessions | `SUM(engaged_sessions)` | Diagnostic |
+| Transactions | `SUM(transactions)` | Supporting performance KPI |
+| Total Revenue | `SUM(revenue_usd)` | Supporting performance KPI |
+
+## Executive Performance Summary
+
+| KPI | Full Reporting Period |
+|---|---:|
+| Total Sessions | 360,129 |
+| Engaged Sessions | 320,096 |
+| Transactions | 4,466 |
+| Total Revenue | $362,165 |
+| Purchase Conversion Rate | 1.35% |
+
+Approximately 88.9% of sessions were classified as engaged.
+
+The dashboard emphasizes purchase conversion efficiency while retaining traffic, engagement, and revenue measures to support a broader understanding of performance.
+
+## Calculated Field
+
+A calculated field was created in Looker Studio to measure Purchase Conversion Rate.
+
+**Field name:** Purchase Conversion Rate
+
+**Formula:**
+
+```sql
+SUM(sessions_with_purchase) / SUM(sessions)
+```
+
+**Display format:** Percentage with two decimal places.
+
+The calculation divides the total number of purchasing sessions by the total number of sessions.
+
+Using the validated Analytics Mart totals:
+
+$$
+\text{Purchase Conversion Rate}
+=
+\frac{4,848}{360,129}
+\times 100
+\approx 1.35\%
+$$
+
+The calculation uses aggregated counts rather than averaging conversion rates across individual reporting groups.
+
+This maintains appropriate weighting when stakeholders change the reporting period or apply acquisition channel and device filters.
+
+Purchasing sessions are used instead of transactions because the two measures represent different concepts. A session can contain a purchase event without a valid transaction identifier, and a session may contain more than one transaction.
+
+## Interactive Controls
+
+| Control | Data Field | Purpose |
+|---|---|---|
+| Date range control | `session_date` | Explore performance across selected dates |
+| Acquisition channel filter | `channel_group` | Compare acquisition segments |
+| Device category filter | `device_category` | Compare desktop, mobile, and tablet |
+
+These controls allow stakeholders to investigate specific reporting segments without changing the underlying SQL.
+
+## Diagnostic Visualizations
+
+| Visualization | Chart Type | Business Purpose |
+|---|---|---|
+| Sessions Over Time | Time series | Identify traffic patterns and changes |
+| Acquisition Channel Performance | Table | Compare traffic, transactions, and revenue |
+| Purchase Conversion Rate by Device | Horizontal bar chart | Compare conversion efficiency |
+| Purchase Stage Activity by Device | Table | Examine shopping-stage activity |
+
+The dashboard includes four diagnostic visualizations, exceeding the minimum requirement of three.
+
+# Dashboard Requirements Checklist
+
+| Assignment Requirement | Status | Implementation |
+|---|---|---|
+| Analytics Mart v1 as primary data source | Complete | Connected to `mart_daily_kpis` |
+| Shareable dashboard link | Provided | Interactive dashboard URL |
+| Date range control | Complete | Session date control |
+| At least two interactive filters | Complete | Channel and device filters |
+| Core KPI scorecards | Complete | Five KPI scorecards |
+| At least one calculated field | Complete | Purchase Conversion Rate |
+| At least three diagnostic charts | Complete | Four diagnostic visualizations |
+| Notes panel | Complete | Dashboard footer |
+| Metric definitions | Complete | Dashboard and report |
+| Caveats and known issues | Complete | Dashboard and report |
+| Three to six screenshot views | Complete | Four screenshots |
+| North Star and diagnostic metrics | Complete | Identified in KPI framework |
+
+## Stakeholder Usability
+
+The dashboard presents overall performance first, followed by visualizations that help explain differences across reporting segments.
+
+The North Star metric provides a measure of conversion efficiency, while supporting metrics help stakeholders distinguish changes in traffic volume from changes in commercial performance.
+
+Interactive filters support focused investigation without requiring technical knowledge of BigQuery or SQL.
+
+# Annotated Screenshot Tour
+
+The following four screenshots document the dashboard layout, interactive functionality, and analytical findings.
+
+## Executive Overview
+
+![Full executive dashboard with filters reset](images/01_Executive_Overview.png){width=100%}
+
+::: {.callout-tip}
+## Screenshot 1 | Executive Overview
+
+**A. Top-left:** Five KPI scorecards summarize overall e-commerce performance.
+
+**B. Top-right:** Date, acquisition channel, and device controls allow stakeholders to select reporting segments.
+
+**C. Middle and lower sections:** Four diagnostic visualizations provide additional context about traffic, acquisition, and purchase activity.
+
+**D. Footer:** Metric definitions and limitations support appropriate interpretation.
+:::
+
+### Key Findings
+
+The dashboard reports 360,129 sessions, 320,096 engaged sessions, and 4,466 transactions during the full reporting period.
+
+Recorded purchase revenue totals approximately $362,165, while the North Star Purchase Conversion Rate is 1.35%.
+
+### Stakeholder Use
+
+Stakeholders should begin by reviewing the North Star metric and supporting scorecards before investigating the diagnostic visualizations.
+
+Changes in conversion rate can be evaluated alongside traffic, engagement, transactions, and revenue to develop a more complete understanding of performance.
+
+## Interactive Controls
+
+![Dashboard filtered to mobile devices](images/02_Interactive_Controls.png){width=100%}
+
+::: {.callout-tip}
+## Screenshot 2 | Interactive Controls
+
+**A. Device control:** Mobile is selected in the upper-right filter.
+
+**B. Scorecards:** The displayed KPI values update to reflect mobile sessions.
+
+**C. Diagnostic visualizations:** Traffic, acquisition, and purchase-stage results respond to the selected device.
+:::
+
+### Filtered Performance
+
+| KPI | All Devices | Mobile |
+|---|---:|---:|
+| Total Sessions | 360,129 | 143,185 |
+| Engaged Sessions | 320,096 | 127,179 |
+| Transactions | 4,466 | 1,820 |
+| Total Revenue | $362,165 | $146,768 |
+| Purchase Conversion Rate | 1.35% | 1.39% |
+
+### Key Findings
+
+Mobile accounts for approximately 39.8% of total sessions and 40.5% of recorded purchase revenue.
+
+The mobile purchase conversion rate of 1.39% is slightly higher than the overall conversion rate of 1.35%.
+
+### Stakeholder Use
+
+The device filter allows stakeholders to isolate mobile performance and compare it with overall website activity.
+
+The same approach can be used to investigate desktop, tablet, acquisition channels, and selected reporting periods.
+
+## Acquisition Performance
+
+![Session trends and acquisition channel performance](images/03_Acquisition_Performance.png){width=100%}
+
+::: {.callout-tip}
+## Screenshot 3 | Acquisition Performance
+
+**A. Left chart:** The time series displays daily session activity across the reporting period.
+
+**B. Right table:** Acquisition channels are compared using sessions, transactions, and revenue.
+
+**C. Organic Search:** The leading channel in both session volume and recorded revenue.
+:::
+
+### Acquisition Channel Results
+
+| Channel | Sessions | Transactions | Revenue |
+|---|---:|---:|---:|
+| Organic Search | 122,841 | 1,248 | $104,007 |
+| Direct | 83,459 | 969 | $79,650 |
+| Referral | 63,524 | 993 | $83,521 |
+| Other (unattributed) | 52,058 | 471 | $35,470 |
+| Other | 22,629 | 653 | $50,461 |
+| Paid Search | 15,618 | 132 | $9,056 |
+
+### Key Findings
+
+Organic Search generated the highest traffic volume, accounting for approximately 34.1% of all sessions. It also produced the highest recorded revenue at approximately $104,007.
+
+Referral generated more revenue than Direct despite receiving fewer sessions. This demonstrates the importance of evaluating commercial outcomes alongside traffic volume.
+
+The time series shows recurring fluctuations in session activity, with the highest visible peak occurring in December 2020.
+
+### Stakeholder Use
+
+Stakeholders can use this section to identify high-volume acquisition channels and compare their commercial contributions.
+
+Channel comparisons should be interpreted cautiously because the sample dataset uses first-touch user acquisition rather than session-level attribution.
+
+## Purchase Performance
+
+![Purchase conversion rates and purchase-stage activity by device](images/04_Purchase_Performance.png){width=100%}
+
+::: {.callout-tip}
+## Screenshot 4 | Purchase Performance
+
+**A. Left chart:** Purchase Conversion Rate is compared across desktop, mobile, and tablet devices.
+
+**B. Right table:** Session counts are displayed for product views, cart additions, checkout activity, and purchases.
+
+**C. Device comparison:** Mobile has the highest conversion rate, while desktop generates the largest number of purchasing sessions.
+:::
+
+### Purchase Stage Activity
+
+| Device | Product View Sessions | Add-to-Cart Sessions | Checkout Sessions | Purchasing Sessions |
+|---|---:|---:|---:|---:|
+| Desktop | 44,819 | 8,790 | 6,392 | 2,749 |
+| Mobile | 30,501 | 6,077 | 4,474 | 1,995 |
+| Tablet | 1,700 | 321 | 240 | 104 |
+| **Total** | **77,020** | **15,188** | **11,106** | **4,848** |
+
+### Overall Purchase Stage Reach
+
+| Purchase Stage | Sessions | Share of Total Sessions |
+|---|---:|---:|
+| Product View | 77,020 | 21.39% |
+| Add to Cart | 15,188 | 4.22% |
+| Begin Checkout | 11,106 | 3.08% |
+| Purchase | 4,848 | 1.35% |
+
+### Key Findings
+
+Desktop generated the largest volume of purchasing sessions, with 2,749 sessions containing purchase activity.
+
+Mobile demonstrated the highest purchase conversion rate at 1.39%, despite generating fewer purchasing sessions than desktop.
+
+The purchase-stage results show that substantially fewer sessions contain purchase activity than product-view activity.
+
+However, the stage indicators are independent session-level measures rather than a strictly sequential funnel.
+
+### Stakeholder Use
+
+Stakeholders can compare conversion efficiency and purchase volume across devices to identify potential areas for further investigation.
+
+The purchase-stage table should be used to evaluate stage reach rather than calculate confirmed step-to-step abandonment.
+
+# Data Validation
+
+## Reconciliation with Milestone 5
+
+The dashboard results were compared with the documented validation results from the Milestone 5 Analytics Mart.
+
+| Validation Metric | GA4-5 Analytics Mart | GA4-6 Dashboard | Result |
+|---|---:|---:|---|
+| Total Sessions | 360,129 | 360,129 | Match |
+| Transactions | 4,466 | 4,466 | Match |
+| Total Revenue (rounded USD) | $362,165 | $362,165 | Match |
+| Product View Sessions | 77,020 | 77,020 | Match |
+| Add-to-Cart Sessions | 15,188 | 15,188 | Match |
+| Checkout Sessions | 11,106 | 11,106 | Match |
+| Purchasing Sessions | 4,848 | 4,848 | Match |
+| Purchase Conversion Rate | 1.35% | 1.35% | Match |
+
+The purchase-stage dashboard totals were obtained by summing the three device categories.
+
+These comparisons demonstrate consistency between the dashboard and the documented Analytics Mart results.
+
+## Interactive Functionality
+
+The dashboard was tested using acquisition channel, device category, and date selections during development.
+
+Applying the mobile device filter changed the total session count from 360,129 to 143,185 and the displayed conversion rate from 1.35% to 1.39%.
+
+The date range control and acquisition channel selections also produced changes in the displayed metrics during development.
+
+These observations demonstrate that the dashboard responds to reporting selections.
+
+# Metric Definitions, Caveats and Known Issues
+
+## Metric Definitions
+
+| Metric | Definition |
+|---|---|
+| Sessions | Number of sessions represented in the selected reporting groups |
+| Engaged Sessions | Sessions flagged as engaged by GA4 |
+| Transactions | Sum of distinct valid transaction identifiers counted within individual sessions |
+| Revenue | Recorded purchase revenue in US dollars |
+| Purchasing Sessions | Sessions containing at least one purchase event |
+| Purchase Conversion Rate | Purchasing sessions divided by total sessions |
+| Product View Sessions | Sessions containing a `view_item` event |
+| Add-to-Cart Sessions | Sessions containing an `add_to_cart` event |
+| Checkout Sessions | Sessions containing a `begin_checkout` event |
+
+## Attribution Limitations
+
+The acquisition channel field is based on simplified first-touch user acquisition.
+
+It does not necessarily identify the source responsible for each individual session.
+
+The channel grouping is also a custom classification rather than GA4's default channel grouping.
+
+Milestone 5 validation identified 52,058 sessions, or 14.46% of total sessions, classified as Other (unattributed).
+
+This limits the precision of acquisition channel comparisons.
+
+## Transaction and Revenue Limitations
+
+Transactions are counted using distinct valid transaction identifiers within individual sessions.
+
+Missing transaction identifiers and identifiers recorded as `(not set)` are excluded from the transaction count.
+
+The Milestone 5 validation identified 4,451 globally distinct valid transaction identifiers in the raw export compared with 4,466 transactions in the Analytics Mart.
+
+The difference of 15 transactions, approximately 0.34%, results from transaction identifiers appearing across multiple sessions.
+
+Recorded revenue includes purchase-event revenue without full transaction-level de-duplication. As a result, duplicate purchase events may overstate revenue compared with GA4's reporting interface.
+
+## Purchase Stage Limitations
+
+The purchase-stage fields indicate whether a session contains the corresponding shopping event.
+
+They do not establish that all shopping events occurred in a fixed sequence within the same session.
+
+Milestone 5 validation identified 2,000 purchasing sessions without an add-to-cart event in the same session, representing approximately 41% of purchasing sessions.
+
+Consequently, purchase-stage counts should be interpreted as stage reach rather than confirmed sequential funnel progression.
+
+## Unique User Limitations
+
+Unique users are not included as an executive scorecard.
+
+The `users` field in the daily KPI view represents distinct pseudonymous user identifiers within individual reporting groups.
+
+Summing these values across dates, channels, or devices may count the same identifier more than once.
+
+Future unique-user analysis should use the session-level view and an appropriate distinct-count calculation.
+
+## General Caveats and Known Issues
+
+- The dataset is historical and covers November 1, 2020 through January 31, 2021.
+- Google obfuscates the sample dataset, which limits certain reporting dimensions.
+- The demonstration dataset does not reproduce all consent-mode and thresholding behavior of a live GA4 property.
+- The results do not represent actual CVRx business performance.
+- Findings are descriptive and do not establish causal relationships.
+- BigQuery sandbox views may expire after 60 days unless billing is enabled.
+- Continued dashboard availability depends on access to the underlying BigQuery project and views.
+
+# Conclusion
+
+The Looker Studio dashboard provides an interactive descriptive reporting environment supported by the reusable Analytics Mart developed in Milestone 5.
+
+Five KPI scorecards, three interactive controls, and four diagnostic visualizations allow stakeholders to monitor overall performance and investigate differences across acquisition channels, reporting dates, and devices.
+
+Purchase Conversion Rate serves as the North Star KPI, with an overall value of 1.35%.
+
+Organic Search generated the highest traffic volume and recorded revenue. Mobile demonstrated the highest purchase conversion rate, while desktop generated the largest number of purchasing sessions.
+
+The dashboard results reconcile with the documented Analytics Mart validation totals, supporting consistency between the data preparation and reporting milestones.
+
+Future improvements could include landing-page analysis, geographic breakdowns, distinct-user reporting, additional engagement metrics, and improved transaction-level revenue de-duplication.
+
+Overall, the dashboard demonstrates how reusable data preparation, consistent KPI logic, interactive visualization, and transparent documentation can support stakeholder-friendly descriptive analytics.
+
+# Appendix
+
+## Interactive Dashboard
+
+[Group 1 E-commerce Performance Dashboard](https://datastudio.google.com/reporting/6db0c6a6-e6aa-4a77-8ef4-5dc2bdbedcd4)
+
+## Milestone 5 Analytics Mart
+
+[Milestone 5: Analytics Mart v1](https://mjshawell.github.io/IBM-6500/Shawel-Mickyas-M05-Analytics-Mart.html)
+
+## GitHub Repository
+
+[Group 1 CEP Repository](https://github.com/mjshawell/CPP-MSDM-CEP-Group-1---CVrx)
+
+## GitHub Pages
+
+[Published GA4-6 Report](https://mjshawell.github.io/CPP-MSDM-CEP-Group-1---CVrx/GA4-6/Group-1-GA4-6.html)
