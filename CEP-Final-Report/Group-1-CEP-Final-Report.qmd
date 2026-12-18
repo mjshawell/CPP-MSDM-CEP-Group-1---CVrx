@@ -77,8 +77,6 @@ Contributed to the development of AO3, Salesforce User Segmentation and Targeted
 
 Contributed to the preliminary behavioral analysis of 52 commercial field representatives using Salesforce activity data from January through September 2026. Documented the analytical sample, behavioral variable calculations, exploratory scatterplot, programming procedures, and proposed cluster validation methods.
 
-Additionally, contributed to the development and revision of Chapter 3, including the secondary-data source, population, sampling frame, sampling method, data preparation, and analytical methodology. Assisted with aligning the written report with the updated MSDM CEP template, configuring the required citation style, documenting programming materials, and maintaining the collaborative GitHub repository.
-
 ## Luis Berumen
 
 \[Insert contribution summary.\]
