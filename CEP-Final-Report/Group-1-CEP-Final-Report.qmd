@@ -1,57 +1,71 @@
 ---
-title: "CVRx CRM Adoption Project"
+title: "Improving Salesforce Adoption and Field Engagement at CVRx"
 author:
   - "Mickyas Shawel"
   - "Tim Arana"
   - "Luis Berumen"
   - "Wenting Jiang"
 bibliography: references.bib
+csl: american-marketing-association.csl
 format:
   html:
     toc: true
-    toc-depth: 4
-    number-sections: false
+    toc-depth: 3
+    toc-location: right-body
+    number-sections: true
+    number-depth: 3
     embed-resources: true
+    theme: cosmo
+    mainfont: "Times New Roman"
+    fontsize: 12pt
+    linestretch: 2
+    fig-cap-location: top
+    tbl-cap-location: top
 ---
 
-# Title Page {.unnumbered}
+# TITLE PAGE {.unnumbered}
 
 **MSDM Culminating Experience Project**
 
-## Improving Salesforce Adoption and Field Engagement at CVRx
+## Improving Salesforce Adoption and Field Engagement at CVRx {.unnumbered}
 
-**Client:** CVRx
+**Fall 2026 — Project Proposal Report**
+
+**Client:** CVRx, Inc.
 
 **Prepared by Group 1**
 
 Mickyas Shawel\
 Tim Arana\
 Luis Berumen\
-Wenting Jiang\
+Wenting Jiang
+
+**Faculty Advisor:** Professor Jacob J. Moore
+
 **Master of Science in Digital Marketing**\
 **California State Polytechnic University, Pomona**
 
 ------------------------------------------------------------------------
 
-# Signature Page {.unnumbered}
+# SIGNATURE PAGE {.unnumbered}
 
 > **To be completed according to the MSDM CEP signature-page requirements.**
 
 ------------------------------------------------------------------------
 
-# Acknowledgments {.unnumbered}
+# ACKNOWLEDGMENTS PAGE {.unnumbered}
 
 \[Insert acknowledgments.\]
 
 ------------------------------------------------------------------------
 
-# Abstract {.unnumbered}
+# ABSTRACT {.unnumbered}
 
 \[Insert final abstract summarizing the business problem, data, analytical methods, major findings, and recommendations.\]
 
 ------------------------------------------------------------------------
 
-# Summary of Individual Contributions {.unnumbered}
+# SUMMARY OF INDIVIDUAL CONTRIBUTION {.unnumbered}
 
 ## Mickyas Shawel
 
@@ -59,9 +73,11 @@ Wenting Jiang\
 
 ## Tim Arana
 
-Contributed to the development of AO3, Salesforce User Segmentation and Targeted Engagement, including the formulation of the analytics objective and its alignment with PO3. Conducted a literature review examining CRM adoption, behavioral segmentation, technology acceptance, and user engagement strategies. Developed the proposed hybrid segmentation methodology, incorporating Salesforce adoption measures and survey-based drivers and barriers to identify meaningful user groups.
+Contributed to the development of AO3, Salesforce User Segmentation and Targeted Engagement, including the formulation of the analytics objective, literature review, research questions, and alignment with PO3. Developed a hybrid behavioral segmentation framework using K-means clustering as the primary proposed analytical method, with survey-based adoption drivers and barriers supporting segment interpretation.
 
-Also contributed to Chapter 3 by developing the proposed survey and secondary-data analytical methods for AO3, along with the secondary-data source, population, sampling frame, and sampling method sections. Assisted with updating Chapter 3 to align with the revised MSDM CEP report template and collaborated with team members through GitHub.
+Contributed to the preliminary behavioral analysis of 52 commercial field representatives using Salesforce activity data from January through September 2026. Documented the analytical sample, behavioral variable calculations, exploratory scatterplot, programming procedures, and proposed cluster validation methods.
+
+Additionally, contributed to the development and revision of Chapter 3, including the secondary-data source, population, sampling frame, sampling method, data preparation, and analytical methodology. Assisted with aligning the written report with the updated MSDM CEP template, configuring the required citation style, documenting programming materials, and maintaining the collaborative GitHub repository.
 
 ## Luis Berumen
 
@@ -73,7 +89,7 @@ Contributed to AO4 by identifying pre- and post-intervention measures for Salesf
 
 ------------------------------------------------------------------------
 
-# Chapter 1: Introduction
+# CHAPTER 1: INTRODUCTION
 
 ## Background and Business Problem(s)
 
@@ -114,23 +130,21 @@ The analysis will use the variables available in the final dataset to evaluate r
 
 The findings from AO2 will provide an evidence-based explanation of the factors most closely associated with Salesforce adoption and will directly support subsequent analytics objectives. In particular, the identified drivers and barriers can help inform the user segments developed in AO3 and provide a stronger analytical basis for designing targeted engagement strategies rather than applying the same intervention to all Salesforce users.
 
-### AO3 — Salesforce User Segmentation and Targeted Engagement
-
-**Lead:** Tim Arana
+### AO3. Salesforce User Segmentation and Targeted Engagement (Tim Arana)
 
 **PO3:** Segment users and develop a targeted engagement strategy. Group users by relevant patterns and design support or communications that address their needs.
 
 **AO3:** Analyze Salesforce usage patterns to identify distinct user segments based on adoption behavior and determine how those segments can inform targeted engagement strategies.
 
-**Data Source:** Approved CVRx Salesforce user-level usage and activity data, including relevant adoption measures developed in AO1. Where available and approved, AO2 survey measures describing adoption barriers, drivers, needs, and relevant user or organizational characteristics may also be used to profile and interpret the resulting segments.
+**Data Source:** De-identified CVRx Salesforce activity and usage records, including login activity, meaningful record updates, and adoption measures developed under AO1. Where available and approved, survey responses and organizational characteristics examined under AO2 will be used to profile and interpret the resulting user segmenta.
 
 **How to Address AO3**
 
-AO3 will examine differences in Salesforce adoption behavior among CVRx users to determine whether meaningful user segments can be identified. Relevant behavioral measures may include activity frequency, update timeliness, record completeness, workflow consistency, and other approved adoption indicators developed through AO1. Depending on the available sample size and data quality, candidate segments may be developed using a transparent rule-based approach or empirical clustering. Findings from AO2 may then be used to profile and interpret the segments based on relevant adoption barriers, drivers, needs, and contextual characteristics.
+AO3 will employ a hybrid behavioral segmentation approach, using K-means clustering as the primary proposed method. Login activity rates and meaningful record-update rates will serve as initial clustering variables to distinguish platform access from meaningful Salesforce engagement. Candidate clusters will be evaluated for quality, stability, and business interpretability. If the data do not support reliable clustering, rule-based segmentation will be used as an alternative. The resulting segments will be profiled using relevant AO1 adoption measures and available AO2 findings.
 
 **How AO3 Will Help Achieve PO3**
 
-AO3 directly supports PO3 by identifying whether CVRx Salesforce users can be organized into meaningful groups with different adoption patterns and needs. Rather than applying the same engagement strategy to all users, the resulting segments can provide an analytical basis for developing more targeted communications, training, support, or other engagement strategies. These segments can also inform the targeted intervention that will subsequently be implemented and evaluated under AO4.
+Identifying distinct Salesforce adoption patterns will help CVRx move beyond a uniform approach to field engagement. The resulting user segments can inform targeted training, communications, managerial support, and workflow assistance based on observed behaviors and identified needs. These insights will also provide an analytical foundation for the engagement campaign proposed under AO4.
 
 ### AO4 — Implement and evaluate an engagement campaign.
 
@@ -146,7 +160,7 @@ Meaningful Salesforce adoption is important to CVRx because reliable and timely 
 
 ------------------------------------------------------------------------
 
-# Chapter 2: Background and Analytics Objectives
+# CHAPTER 2: BACKGROUND AND ANALYTICS OBJECTIVES
 
 
 ## Client (Company) Background
@@ -229,7 +243,7 @@ The team's available material does not establish a verified, current Barostim ne
 
 **Evidence needed:** Verified pricing approach (if disclosable), relevant reimbursement mechanisms, and how hospital economics influence account development. These are background considerations; pricing optimization is outside the current four analytics objectives.
 
-### 2.2.6 Current Marketing Channels
+### Current Marketing Channels
 
 **Website and digital education.** Barostim's patient-facing materials explain the therapy, treatment journey, patient experiences, and potential next steps. Healthcare-professional resources emphasize clinical evidence, patient selection, procedural education, and reimbursement.
 
@@ -253,7 +267,7 @@ This dual- and multi-audience approach is consistent with the complexity of the 
 
 **Connection to the CEP.** Salesforce may support documentation and coordination of selected commercial interactions. The extent of its integration with marketing automation, patient-facing campaigns, and attribution systems remains unverified. The CEP will measure approved role-specific CRM behaviors and avoid assuming that all marketing channels are connected to Salesforce.
 
-## Current Digital Marketing Practices
+## Description of the Company's Current Digital Marketing Practices
 
 ### Brand Persona
 
@@ -261,7 +275,9 @@ CVRx's digital brand persona combines patient-centered encouragement with clinic
 
 The brand takes a more technical and evidence-oriented approach when communicating with healthcare professionals. Professional content emphasizes the mechanism of action, clinical evidence, appropriate patient selection, implantation, reimbursement, and integration of Barostim into heart-failure care. This creates a dual communication approach in which patients receive accessible and benefit-oriented information while healthcare professionals receive more detailed clinical and procedural information. Both approaches remain consistent with CVRx's broader patient-centered positioning.
 
-### Website and Landing Pages
+### Digital Marketing Channels/Medium
+
+#### Website and Landing Pages
 
 The Barostim website functions as a central component of CVRx's digital marketing ecosystem. Patient-facing pages explain heart failure, introduce Barostim, describe how the therapy works, present patient experiences, address frequently asked questions, and provide information about the treatment process. The website therefore supports users across multiple stages of the decision journey, ranging from initial awareness to consideration and potential evaluation.
 
@@ -269,7 +285,7 @@ The website also contains action-oriented pathways intended to move interested v
 
 CVRx maintains separate resources for healthcare professionals. These pages provide more detailed information regarding clinical evidence, patient identification, professional education, reimbursement, implantation, and related clinical resources. The website therefore serves both patient and professional audiences while directing each group toward content appropriate to its role in the treatment process.
 
-### Keyword Research and SEO
+#### Keyword Research and SEO
 
 CVRx's public website contains content addressing search topics closely related to its target patient population and product category. These topics include heart failure, heart failure with reduced ejection fraction (HFrEF), Barostim, Baroreflex Activation Therapy, heart-failure treatment, treatment qualification, symptoms, and device-based treatment options.
 
@@ -277,7 +293,7 @@ Educational pages and frequently asked questions also address informational quer
 
 However, public information does not reveal CVRx's internal keyword-research methodology, target keyword portfolio, SEO platform, backlink strategy, rankings, organic traffic, or search-performance KPIs. A complete SEO assessment would require access to tools such as Google Search Console, website analytics, or internal SEO reports. Therefore, the public website demonstrates search-relevant content development, but the effectiveness of CVRx's SEO strategy cannot be determined from publicly available information alone.
 
-### Email Marketing
+#### Email Marketing
 
 Email and direct digital communication may support continued education after prospective patients express interest in Barostim or submit information through digital channels. These communications can potentially help individuals access educational resources and understand subsequent steps in the treatment journey.
 
@@ -285,7 +301,7 @@ Public information, however, provides limited visibility into CVRx's current ema
 
 Consequently, email should be considered a potential component of CVRx's patient communication and nurturing ecosystem, but its current scale and effectiveness cannot be independently assessed without internal marketing data.
 
-### Social Media
+#### Social Media
 
 Social media provides CVRx with an additional channel for increasing awareness of Barostim and distributing educational content to patients, caregivers, and healthcare professionals. Patient stories, educational information, treatment explanations, company developments, and clinical content can extend the reach of information hosted on the Barostim website.
 
@@ -293,7 +309,7 @@ This channel is particularly relevant because neuromodulation for heart failure 
 
 Evaluating the effectiveness of these activities would require channel-level information such as impressions, reach, engagement, referral traffic, audience characteristics, and conversions. Public-facing social activity can demonstrate that the channel is being used, but it does not provide sufficient evidence to determine its contribution to patient acquisition or treatment adoption.
 
-### Paid Search Advertising
+#### Paid Search Advertising
 
 Paid search could support CVRx's patient-acquisition strategy by reaching individuals actively searching for information about heart failure, persistent symptoms, treatment alternatives, or device-based therapies. Search advertising could then direct appropriate users toward educational content, qualification resources, or other relevant Barostim webpages.
 
@@ -301,13 +317,13 @@ However, publicly available information does not provide sufficient evidence to 
 
 Therefore, paid search should not be assumed to represent a specific level of CVRx's current marketing activity without access to internal advertising accounts or campaign reports.
 
-### Social Media Advertising
+#### Social Media Advertising
 
 Paid social media could complement CVRx's direct-to-consumer strategy by generating awareness among patients and caregivers who may not yet be actively searching for Barostim. Educational videos, patient experiences, quality-of-life messaging, and treatment-awareness content could potentially support this objective.
 
 Public information does not provide enough detail to determine the company's current paid-social platforms, targeting methodology, media spending, campaign structure, or performance. Any assessment of paid-social effectiveness would therefore require internal campaign and analytics data.
 
-### Display Advertising
+#### Display Advertising
 
 Publicly available information does not provide sufficient evidence to determine whether display or programmatic advertising currently represents a significant component of CVRx's digital media strategy.
 
@@ -315,7 +331,9 @@ Display advertising could theoretically support awareness and remarketing throug
 
 Without internal advertising data, the role and performance of display advertising within CVRx's current digital marketing program cannot be reliably assessed.
 
-### Conversion Rate Optimization
+### Other Digital Marketing Channels & Tactics
+
+#### Conversion Rate Optimization
 
 The Barostim website contains several features consistent with conversion-oriented digital design. Calls to action direct users toward learning whether they may qualify for Barostim, while educational resources address questions that could otherwise prevent users from progressing further in the treatment journey.
 
@@ -323,7 +341,7 @@ The qualification pathway is particularly important because it provides a transi
 
 The presence of these features does not establish that CVRx currently operates a formal conversion-rate-optimization program. Information regarding A/B testing, landing-page experimentation, funnel analysis, form optimization, or systematic conversion testing is not publicly available. Access to website analytics and internal testing information would therefore be necessary to evaluate CRO performance.
 
-### Other Digital Marketing Activities
+#### Other Digital Marketing Activities
 
 Digital education represents an important component of CVRx's broader market-development strategy. Online educational resources allow the company to explain HFrEF, introduce Barostim, communicate potential benefits and risks, and provide patients with pathways for learning more about treatment.
 
@@ -331,9 +349,9 @@ CVRx also maintains digital resources for healthcare professionals, including cl
 
 Together, these activities demonstrate that CVRx's digital ecosystem extends beyond conventional advertising. Digital channels support patient education, professional education, treatment awareness, potential patient identification, and connection with healthcare providers across multiple stages of the Barostim journey.
 
-## Customer Influence Strategy
+### Allocation of Resources to Customer-Influence Efforts
 
-### Demand Generation
+#### Demand Generation
 
 CVRx's demand-generation strategy involves increasing awareness and understanding of Barostim across multiple stakeholder groups, including patients, caregivers, physicians, advanced practice providers, and healthcare organizations. Because Barostim represents a specialized device-based therapy for HFrEF, demand generation requires education not only about the brand but also about the treatment category and the patients for whom the therapy may be appropriate.
 
@@ -343,7 +361,7 @@ Professional demand generation operates alongside patient outreach. Physician ed
 
 The strategy therefore reflects the multi-stakeholder nature of medical-device adoption. Generating demand for Barostim requires building awareness among patients while simultaneously developing clinical awareness and confidence among the healthcare professionals and institutions involved in treatment.
 
-### Demand Harvesting
+#### Demand Harvesting
 
 CVRx's patient journey provides several mechanisms for converting existing awareness and interest into further action. Potential patients who encounter Barostim through digital marketing, search, physician referral, educational content, or other sources can use the website to learn more about the therapy and investigate whether they may meet preliminary qualification criteria.
 
@@ -357,7 +375,7 @@ The overall customer journey can therefore be conceptualized as:
 
 This pathway demonstrates how CVRx's digital, commercial, clinical, and market-access activities can work together to move appropriate potential patients from awareness toward evaluation and treatment.
 
-### Loyalty Building
+#### Loyalty Building
 
 Loyalty within CVRx's market differs from conventional consumer-product loyalty because Barostim is an implantable medical therapy rather than a frequently repurchased product. Relationship development therefore extends across patients, physicians, referral networks, and healthcare organizations.
 
@@ -367,7 +385,7 @@ For healthcare professionals and institutions, loyalty is more closely associate
 
 Traditional repeat-purchase metrics alone would therefore provide an incomplete view of loyalty. More relevant measures could include continued physician engagement, referral activity, active treatment-center participation, patient satisfaction, advocacy, follow-up engagement, and sustained utilization among healthcare organizations offering Barostim.
 
-## Analytics Infrastructure
+### Analytics Infrastructure
 
 CVRx's analytics environment for this CEP is centered on Salesforce, which serves as an important source of commercial and customer-relationship data. Salesforce can provide behavioral information about how members of the commercial organization document and manage activities, accounts, opportunities, and other relevant workflow processes. For this project, these records provide a potential foundation for measuring meaningful Salesforce adoption rather than relying only on self-reported system usage.
 
@@ -383,7 +401,7 @@ The final analytics infrastructure used for the CEP will therefore depend on the
 
 ## Competitive Analysis
 
-### Industry Overview
+### Industry Size
 
 CVRx operates within the cardiovascular medical-device industry and, more specifically, within the market for device-based therapies addressing heart failure with reduced ejection fraction (HFrEF). Heart failure is a chronic cardiovascular condition in which the heart cannot circulate blood effectively enough to meet the body's needs. Treatment commonly involves guideline-directed medical therapy, while selected patients may also receive implantable device-based therapies.
 
@@ -391,17 +409,17 @@ Barostim occupies a differentiated position within this environment because it u
 
 Competition within this market extends beyond products with identical mechanisms of action. CVRx competes for physician attention, hospital adoption, reimbursement, clinical acceptance, patient awareness, and commercial resources within the broader heart-failure treatment environment. Important competitive factors include clinical effectiveness, safety, reliability, ease of use, reimbursement, product support, clinical evidence, and sales-force experience.
 
-### Industry Size and Outlook
-
 Heart failure represents a large global healthcare burden. CVRx estimates that approximately 64 million people worldwide have heart failure, including approximately 6.7 million people in the United States and 10.5 million across Germany, France, Italy, Spain, and the United Kingdom.
 
 Within its currently addressed HFrEF population, CVRx estimates an annual market opportunity of approximately \$2.2 billion in the United States and \$2.8 billion across those five European markets. These estimates reflect the population the company believes may be eligible for Barostim under its current commercial strategy and regulatory indications.
+
+### Industry Outlook
 
 The longer-term opportunity could expand if Barostim receives evidence and regulatory support for broader patient populations. CVRx's BENEFIT-HF clinical program is evaluating Barostim in an expanded heart-failure population. The company has estimated that a successful expansion could increase its prevalence-based U.S. addressable population from approximately 339,000 to approximately 983,000 patients. Because that potential expansion depends on future clinical, regulatory, reimbursement, and commercialization outcomes, it should be considered a prospective opportunity rather than part of the currently addressable market.
 
 The industry's outlook is also shaped by continued innovation in pharmaceuticals, implantable devices, remote monitoring, and other heart-failure technologies. As new therapies emerge, companies must demonstrate not only clinical effectiveness but also reimbursement viability, physician acceptance, operational support, and the ability to identify appropriate patients.
 
-### Key Competitors
+### Key Competitors and Their Digital Marketing Strategies
 
 CVRx identifies other device-based therapies for HFrEF as an important source of competition. The most directly comparable commercially available device identified in CVRx's disclosures is Cardiac Contractility Modulation (CCM), delivered through the Optimizer Smart Mini system developed by Impulse Dynamics. CCM is designed for selected symptomatic heart-failure patients who remain symptomatic despite guideline-directed medical therapy and are not indicated for cardiac resynchronization therapy.
 
@@ -413,7 +431,7 @@ Cardiac resynchronization therapy (CRT) represents another established device-ba
 
 Pharmaceutical therapies are also central to HFrEF treatment. CVRx does not consider existing pharmaceutical therapies direct competitors because Barostim is intended to complement guideline-directed medical therapy. Nevertheless, pharmaceutical innovation can influence treatment pathways, physician decision-making, and the population considered for additional device-based therapies.
 
-### Competitor Digital Marketing Strategies
+#### Competitor Digital Marketing Strategies
 
 Digital marketing within the heart-failure device market relies heavily on patient education, physician education, clinical evidence, treatment qualification, and provider-location resources. Because these therapies require medical evaluation and physician involvement, competitor websites generally function as educational and patient-navigation platforms rather than conventional e-commerce environments.
 
@@ -520,7 +538,7 @@ Sales technology studies make this measurement issue more concrete. Research dis
 
 Adoption also continues after a system is introduced. Research on post-adoptive behavior examines how users continue, extend, and deepen their use of installed systems [@jasperson2005]. Evidence from two sales organizations shows that initially positive reactions after training can decline after implementation [@speier2002]. This combination supports examining patterns across months and collecting feedback rather than relying on a single snapshot. It does not establish that CVRx users have experienced the same problems. Changes in work volume or responsibilities could also affect activity, so those conditions need to be considered when interpreting trends.
 
-Acceptance models help explain the limits of behavioral records. The Technology Acceptance Model identifies perceived usefulness and perceived ease of use as important beliefs associated with technology acceptance [@davis1989]. UTAUT brings together factors involving expected benefits, effort, social influence, and supporting conditions [@venkatesh2003]. Salesforce records cannot directly measure these perceptions. These models support considering user responses when explaining the baseline, but acceptance or an intention to use a system is different from producing complete and timely records. Their survey measures should complement the behavioral measures rather than replace them.
+Acceptance models help explain the limits of behavioral records. The Technology Acceptance Model identifies perceived usefulness and perceived ease of use as important beliefs associated with technology acceptance [@davis1989]. UTAUT brings together factors involving expected benefits, effort, social influence, and supporting conditions [@venkatesh_user_2003]. Salesforce records cannot directly measure these perceptions. These models support considering user responses when explaining the baseline, but acceptance or an intention to use a system is different from producing complete and timely records. Their survey measures should complement the behavioral measures rather than replace them.
 
 Research on sales force technology also identifies training and organizational support as relevant to use [@buehrer2005]. This provides another reason to avoid interpreting a low score as a lack of willingness. Limited support, a difficult workflow, or unclear expectations could help explain the pattern, but these explanations must be investigated at CVRx. The reviewed studies are older and cover different technologies, tasks, and organizations. Their shared contribution is a reasoned approach to measurement and interpretation. They do not supply current CVRx findings or a ready-made Salesforce scoring formula.
 
@@ -544,7 +562,7 @@ After establishing how meaningful Salesforce adoption will be measured in AO1, t
 
 The Technology Acceptance Model (TAM) provides one framework for understanding individual technology acceptance. Davis identifies perceived usefulness and perceived ease of use as important beliefs associated with technology acceptance [@davis1989]. Applied to Salesforce, perceived usefulness would describe whether users believe the platform helps them perform their work more effectively, while perceived ease of use would describe the degree to which using the system is perceived as requiring limited effort. These constructs provide potential explanations for differences in Salesforce adoption, but they cannot establish whether usefulness or ease of use currently explains adoption patterns at CVRx without company-specific evidence.
 
-The Unified Theory of Acceptance and Use of Technology (UTAUT) expands this perspective by incorporating performance expectancy, effort expectancy, social influence, and facilitating conditions [@venkatesh2003]. This framework is relevant because Salesforce adoption may depend on more than an individual's opinion of the platform. Expectations from managers and coworkers, availability of organizational support, training, and access to necessary resources may also influence whether employees incorporate Salesforce into their normal work routines. For AO2, UTAUT therefore provides a basis for examining both individual perceptions and organizational conditions associated with meaningful adoption.
+The Unified Theory of Acceptance and Use of Technology (UTAUT) expands this perspective by incorporating performance expectancy, effort expectancy, social influence, and facilitating conditions [@venkatesh_user_2003]. This framework is relevant because Salesforce adoption may depend on more than an individual's opinion of the platform. Expectations from managers and coworkers, availability of organizational support, training, and access to necessary resources may also influence whether employees incorporate Salesforce into their normal work routines. For AO2, UTAUT therefore provides a basis for examining both individual perceptions and organizational conditions associated with meaningful adoption.
 
 Task-Technology Fit provides another perspective by focusing on the relationship between technology and the work users are expected to perform. Goodhue and Thompson argue that technology is more likely to contribute to individual performance when its capabilities fit the tasks being performed [@goodhue1995]. In the CVRx context, this suggests examining whether Salesforce supports or complicates the workflows of commercial users. Workflow compatibility may function as a potential driver of adoption, while redundant processes, unnecessary administrative requirements, or poor alignment between Salesforce and established work routines may represent potential barriers. However, these relationships must be evaluated using CVRx-specific information rather than inferred from the framework alone.
 
@@ -594,7 +612,7 @@ The progression of the analytics framework can therefore be summarized as:
 
 **AO1: Measure Adoption → AO2: Explain Adoption Patterns → AO3: Segment Users → AO4: Target and Evaluate Engagement**
 
-### AO3 — Salesforce User Segmentation and Targeted Engagement
+### AO3. Salesforce User Segmentation and Targeted Engagement (Tim Arana)
 
 **AO3:** Analyze Salesforce usage patterns to identify distinct user segments based on adoption behavior and determine how those segments can inform targeted engagement strategies.
 
@@ -604,31 +622,43 @@ The progression of the analytics framework can therefore be summarized as:
 
 Research on CRM and sales force technologies indicates that technology adoption and usage can vary substantially among users. Studies of sales technology acceptance have identified perceived usefulness, ease of use, job experience, organizational support, training, and other individual or organizational characteristics as factors associated with technology adoption and usage [@avlonitis2005; @guan2004; @buehrer2005]. These findings suggest that Salesforce users should not necessarily be treated as a homogeneous group when evaluating adoption and designing engagement strategies.
 
-Behavioral segmentation provides one approach for identifying meaningful differences among technology users. @miller_segmenting_2022 demonstrated that observed digital usage patterns can be used to identify distinct behavioral user segments. Applied to CVRx, relevant behavioral measures may include opportunity-update timeliness, record completeness, documentation of customer interactions, workflow consistency, platform activity, and other approved measures developed through AO1. These measures are consistent with the behavioral components currently proposed for R5 in the project's Construct and Measurement Table.
+Behavioral segmentation provides an approach for identifying meaningful differences among technology users. @miller_segmenting_2022 demonstrated that observed digital usage patterns can be used to identify distinct behavioral user segments. Applied to CVRx, behavioral segmentation can help distinguish representatives who frequently access Salesforce from those who consistently perform meaningful activities within the platform. Login activity rates and meaningful record-update rates provide initial measures for examining these differences. Additional adoption measures developed through AO1 can support the interpretation of the resulting segments.
 
-Several analytical approaches could be considered for transforming these behavioral differences into user segments. A rule-based or adoption-maturity approach would classify users according to predefined indicators and cutoff values, such as relatively lower, moderate, or higher levels of meaningful adoption. This approach would be transparent and easy to communicate to decision-makers, but the selection of thresholds may be subjective and may oversimplify differences among users.
+K-means clustering is the primary proposed analytical method for AO3. K-means is an unsupervised learning technique that groups observations according to similarities across selected numerical variables by minimizing within-cluster variation [@macqueen1967]. Unlike predefined classification approaches, it allows candidate user segments to emerge from observed behavioral patterns without requiring existing segment labels. This makes it appropriate for investigating whether representatives demonstrate distinct combinations of Salesforce activity and meaningful engagement.
 
-Behavioral clustering provides a more empirical alternative. Rather than defining groups in advance, clustering uses multiple behavioral variables to identify users with similar patterns. Techniques such as k-means or hierarchical clustering could be considered depending on the size and structure of the available data. Cluster analysis can reveal patterns that predefined categories may miss, but results can depend on decisions involving variable selection, standardization, clustering procedure, and validation. Methodological research therefore emphasizes careful application and evaluation of cluster-based segmentation [@tuma_survey_2011]. Segment stability should also be evaluated rather than assumed [@muller_stability_2014].
+The effectiveness of cluster-based segmentation depends on appropriate variable selection, data preparation, standardization, cluster selection, and validation. Methodological research emphasizes careful application and evaluation of clustering techniques rather than accepting algorithmically generated groups without further assessment [@tuma_survey_2011]. Segment stability should also be evaluated to determine whether the identified groups remain reasonably consistent under alternative analytical conditions [@muller_stability_2014].
 
-Behavioral patterns alone, however, may not explain why users differ. Technology-adoption research identifies factors such as performance expectancy, effort expectancy, social influence, facilitating conditions, perceived usefulness, training, organizational support, workflow characteristics, and other contextual experiences as potential influences on technology adoption [@venkatesh_user_2003; @avlonitis2005; @buehrer2005]. Two users displaying similar Salesforce activity could therefore have different motivations, barriers, or support needs underlying that behavior.
+A rule-based segmentation approach provides an alternative when empirical clustering does not produce sufficiently stable or interpretable groups. This approach classifies users according to predefined behavioral indicators and documented thresholds. Although rule-based segmentation is transparent and relatively easy to communicate to decision-makers, its effectiveness depends on the justification of the selected thresholds and their relevance to actual Salesforce workflows.
 
-A hybrid behavioral and adoption-driver framework is consequently the preliminary preferred approach for AO3. Under this framework, behavioral Salesforce measures from AO1 would first be used to identify candidate user groups through a transparent rule-based approach or, if the sample size and data quality permit, empirical clustering. Adoption barriers, drivers, needs, and contextual characteristics examined through AO2 could then be used to profile and interpret those groups. Research combining technology-acceptance factors with segmentation provides support for using adoption characteristics to understand heterogeneous user groups [@joshi_identifying_2023].
+Behavioral patterns alone, however, may not explain why users differ. Technology-adoption research identifies performance expectancy, effort expectancy, social influence, facilitating conditions, perceived usefulness, training, organizational support, and workflow characteristics as potential influences on technology adoption [@venkatesh_user_2003; @avlonitis2005; @buehrer2005]. Representatives displaying similar Salesforce activity may therefore experience different motivations, barriers, or support needs.
 
-This hybrid approach is preferred because it connects observed behavior with potential explanations for that behavior and creates a clearer path from segmentation to managerial action. The final segmentation method should therefore not be selected solely because it produces statistical separation. Candidate segments should also be evaluated for stability, interpretability, sufficient size, and practical usefulness before being used to develop differentiated engagement strategies. The specific segmentation technique should remain flexible until the CVRx sample size, available variables, and data quality are fully evaluated.
+A hybrid behavioral and adoption-driver framework is consequently the preferred approach for AO3. Under this framework, observed Salesforce behaviors will first be used to identify candidate user segments through K-means clustering. Adoption barriers, drivers, needs, and contextual characteristics examined through AO2 will then be used to profile and interpret the resulting groups, where the relevant data are available and approved for use. Research combining technology-acceptance factors with segmentation supports the use of adoption characteristics to understand heterogeneous user groups [@joshi_identifying_2023].
+
+This hybrid approach connects observed behavior with potential explanations for that behavior and provides a foundation for targeted managerial action. Candidate segments should therefore be evaluated not only for statistical separation but also for stability, interpretability, sufficient size, and practical usefulness. The resulting segments should support differentiated engagement strategies that address the needs of CVRx's commercial field representatives.
 
 #### Adequateness of Gathered Information
 
-The information gathered so far provides a defensible foundation for AO3 but is not sufficient to determine which user segments actually exist within CVRx. Existing research supports the use of behavioral measures to identify differences among technology users and identifies adoption barriers, drivers, and contextual characteristics that may help explain those differences. The project's current measurement plan also identifies potential behavioral segmentation inputs from Salesforce and survey measures of perceived usefulness, ease of use, workflow compatibility, manager support, training effectiveness, trust in Salesforce data, administrative burden, and other barriers. However, the team still needs confirmation of the number of Salesforce users available for analysis, the completeness and comparability of the behavioral measures, and whether relevant AO2 survey information can be reliably linked with Salesforce data at the appropriate level. Existing literature can guide the framework and variable selection, but it cannot determine the CVRx-specific answer to R5.
+The information gathered provides a foundation for AO3 but is not yet sufficient to determine which user segments exist within CVRx. Preliminary exploratory analysis has examined Salesforce activity among 52 representatives with nine monthly observations from January through September 2026. The available behavioral measures provide an opportunity to investigate differences between login activity and meaningful record updates. However, additional assessment of variable distributions, data completeness, sample representativeness, and clustering suitability is required. Existing research and the project's measurement framework also identify potential adoption drivers and barriers that may help explain differences between segments. Whether these survey-based measures can be linked to individual Salesforce records remains subject to data availability and CVRx approval. Consequently, the available information supports the proposed segmentation framework but does not yet establish the existence or characteristics of distinct user segments.
 
 #### Need for Additional Analysis
 
-Additional analysis is required to determine whether meaningful and actionable Salesforce user segments exist within CVRx. The team should first evaluate the number of users available for segmentation and examine the quality, distribution, and comparability of candidate behavioral variables. Relevant measures should then be selected and standardized where appropriate. A transparent rule-based segmentation can be compared with empirical clustering if the sample size and data structure support it. Any clustering solution should be evaluated for quality and stability rather than accepted solely because an algorithm produces groups. The resulting segments should then be profiled using relevant barriers, drivers, needs, and contextual characteristics from AO2. Differences in workload, territory, opportunity volume, role, or other contextual factors should also be considered before behavioral differences are interpreted as differences in adoption. Finally, each retained segment should be evaluated for interpretability and practical usefulness and translated into an appropriate targeted engagement strategy.
+Additional analysis is required to address R5 and determine whether meaningful Salesforce user segments can be identified. Representative-level behavioral measures will be assessed for completeness, variation, and comparability before applying K-means clustering. Candidate clustering solutions will be evaluated using appropriate measures of cluster quality, stability, and interpretability. Differences in role, tenure, workload, territory, and opportunity volume will be considered when interpreting behavioral patterns. Where available and approved, AO2 survey measures will be used to examine differences in adoption drivers, barriers, and support needs across segments. If the available data do not support reliable clustering, rule-based segmentation will be used as an alternative.
+
+The following research questions further operationalize R5:
+
+**RQ3-1:** Can distinct and interpretable Salesforce user segments be identified using login activity rates and meaningful record-update rates?
+
+**RQ3-2:** How do the identified user segments differ in meaningful adoption measures, organizational characteristics, and available adoption drivers and barriers?
 
 #### Assessment and Affirmation of Analytics Objectives
 
-AO3 remains affirmed because existing research supports meaningful heterogeneity in technology adoption while leaving the CVRx-specific segmentation question unresolved. The literature indicates that observed behavioral patterns can provide a basis for identifying user groups, while technology-adoption factors can provide additional context for understanding why those groups may differ. This directly supports R5 and PO3 by providing a pathway from Salesforce usage patterns to differentiated engagement strategies.
+**AO3:** Analyze Salesforce usage patterns to identify distinct user segments based on adoption behavior and determine how those segments can inform targeted engagement strategies.
 
-The preliminary preferred framework is a hybrid behavioral and adoption-driver segmentation approach. Behavioral measures developed through AO1 will provide the initial basis for identifying candidate segments, while barriers, drivers, needs, and contextual characteristics examined through AO2 will help profile and interpret those groups. The exact segmentation technique should remain flexible until the available sample size, behavioral variables, survey measures, and data quality are evaluated. If the data support stable empirical clustering, clustering may be used to identify candidate groups. If they do not, a transparent and defensible rule-based segmentation approach can provide a practical alternative. In either case, segments should be retained only when they are sufficiently stable, interpretable, and actionable to support targeted engagement under PO3 and the subsequent intervention evaluated in AO4.
+AO3 remains appropriate because existing research supports meaningful differences in technology adoption behavior while leaving the CVRx-specific segmentation question unresolved. Preliminary behavioral data provide an opportunity to investigate these differences using observed Salesforce activity rather than relying exclusively on self-reported usage.
+
+K-means clustering will serve as the primary proposed method because it can identify candidate user groups based on similarities across numerical behavioral measures. Login activity rates and meaningful record-update rates will serve as initial clustering inputs. The Salesforce Adoption Index and other relevant measures developed through AO1 can provide additional context for interpreting the resulting segments. Available AO2 findings will help explain potential differences in adoption drivers, barriers, and organizational characteristics.
+
+The final segmentation approach will depend on data quality, sample suitability, cluster stability, and business interpretability. Rule-based segmentation will remain an alternative if empirical clustering does not produce sufficiently reliable groups. This approach supports PO3 by providing an analytical foundation for targeted training, communication, managerial support, and workflow assistance. The resulting insights will also inform the engagement campaign developed and evaluated under AO4.
 
 ### AO4 — Implement and evaluate an engagement campaign
 
@@ -650,7 +680,7 @@ I would keep A04 as written because evaluating engagement interventions is criti
 
 ------------------------------------------------------------------------
 
-# Chapter 3: Methods
+# CHAPTER 3: METHODS
 
 ## Survey Data
 
@@ -849,39 +879,46 @@ Salesforce records show what users do but not why. The survey measures the perce
 -   **Independent:** perceived usefulness, perceived ease of use, workflow compatibility, manager support, training effectiveness, trust in Salesforce data and administrative burden (Q2–Q24); barrier indicators (Q25).
 -   **Control:** role, tenure group, region, medical device sales experience, prior CRM experience, comfort with new technology, primary device and weekly hours in Salesforce.
 
-#### AO3 — Salesforce User Segmentation and Targeted Engagement (Tim Arana)
+#### AO3. Salesforce User Segmentation and Targeted Engagement (Tim Arana)
 
-**Method**
+**Method Used**
 
-Survey data will be analyzed using descriptive statistics and group comparisons to examine differences in Salesforce adoption perceptions, barriers, and engagement needs among CVRx commercial field users. The analysis will build on the adoption-related constructs examined in AO2, including perceived usefulness, ease of use, workflow compatibility, manager support, training effectiveness, trust in Salesforce data, and administrative burden.
+Survey data will be used to profile and interpret the behavioral user segments identified through Salesforce activity data. Rather than serving as the primary input for clustering, survey responses will provide additional information about the adoption drivers, barriers, and support needs associated with different behavioral segments.
 
-Survey responses will first be summarized using frequencies, percentages, means, and measures of variation, as appropriate for each variable. These summaries will help identify common experiences and potential differences across respondents. Where sample size permits, comparisons may be conducted across relevant employee characteristics, such as job role, tenure, or territory.
+Survey responses will initially be summarized using frequencies, percentages, measures of central tendency, and measures of variation, as appropriate for each variable. The analysis will build on the adoption-related constructs examined under AO2.
 
-If CVRx approves the use of consistent de-identified identifiers, survey responses may also be linked to Salesforce adoption measures developed under AO1 and the behavioral user segments identified through AO3. This would allow the analysis to examine whether users within different behavioral segments report different adoption barriers, perceptions, or support needs.
+If CVRx approves individual-level linkage through consistent de-identified identifiers, survey responses will be matched with the behavioral segments identified through AO3. Descriptive comparisons will then be conducted to examine differences in adoption perceptions, barriers, and support needs across segments.
 
-If individual-level linkage is not permitted, survey responses will be analyzed separately and interpreted at an aggregate level. The final analytical procedures will depend on survey participation, available variables, and CVRx's data-sharing approvals.
+Where sample size and statistical assumptions permit, appropriate group comparison tests may be employed. These may include analysis of variance (ANOVA) or the Kruskal-Wallis test for numerical or ordinal measures and chi-square or Fisher's exact tests for categorical variables.
 
-**Justification**
+If individual-level linkage is not approved, survey findings will be analyzed separately at an aggregate level. In this case, the findings will provide general context for interpreting Salesforce adoption but will not be attributed directly to specific behavioral segments.
 
-This approach supports AO3 by providing additional context for understanding differences in Salesforce adoption behavior. Although Salesforce records can reveal how frequently users complete required activities or maintain customer information, these records cannot directly explain employees' perceptions or experiences with the platform.
+**Justification for the Method**
 
-Survey analysis can help identify whether different user groups experience challenges related to training, administrative workload, managerial support, or perceived usefulness. For example, users with similar adoption patterns may report different reasons for using Salesforce consistently or inconsistently.
+Salesforce activity records provide evidence of observed user behavior but cannot directly explain the motivations, perceptions, or organizational conditions associated with that behavior. Technology-adoption research identifies perceived usefulness, effort, social influence, training, and organizational support as relevant factors in understanding technology usage [@venkatesh_user_2003; @avlonitis2005; @buehrer2005].
 
-Examining these differences will help CVRx develop engagement recommendations that address the needs of specific user segments rather than applying identical communications or training to all employees.
+Combining behavioral segmentation with survey-based profiling allows AO3 to examine not only how representatives use Salesforce but also potential reasons for differences in their usage patterns. This approach supports the hybrid segmentation framework established in Chapter 2 and provides a stronger foundation for targeted engagement strategies.
 
-The proposed approach is consistent with the hybrid behavioral and adoption-driver segmentation framework established in Chapter 2. Behavioral measures will provide the primary basis for identifying segments, while survey findings will help interpret those groups and determine which engagement strategies may be appropriate.
-
-The resulting recommendations will also support AO4 by informing the selection of engagement tactics for the proposed intervention.
+The resulting insights will inform AO4 by helping identify training, communication, managerial support, or workflow assistance that may address the needs of different user groups.
 
 **Variables**
 
-The primary survey variables will include perceived usefulness, ease of use, workflow compatibility, manager support, training effectiveness, trust in Salesforce data, and administrative burden. These constructs will be measured using relevant survey questions developed under AO2.
+The primary survey-based profiling variables will include:
 
-Additional variables may include employee role, tenure, territory, training experience, and other approved characteristics relevant to Salesforce adoption.
+- Perceived usefulness
+- Perceived ease of use
+- Workflow compatibility
+- Manager support
+- Training effectiveness
+- Trust in Salesforce data
+- Administrative burden
+- Reported adoption barriers
 
-Where individual-level data linkage is approved, the Salesforce Adoption Index developed under AO1 and behavioral segment membership established under AO3 may be incorporated into group comparisons.
+Additional contextual variables may include employee role, tenure, territory, prior CRM experience, and workload, where available and approved.
 
-The final selection of variables will depend on the approved survey instrument, response rates, and the completeness and quality of the collected data.
+Behavioral segment membership will serve as the grouping variable for segment-level comparisons. Survey constructs will serve as profiling measures rather than primary clustering inputs. The Salesforce Adoption Index developed under AO1 may provide additional context when individual-level linkage is approved.
+
+The final analytical procedures will depend on survey participation, segment sizes, data quality, and CVRx's data-sharing approvals.
 
 #### AO4 — Implement and Evaluate an Engagement Campaign (Wenting Jiang)
 
@@ -909,11 +946,13 @@ The main independent variables will be the measurement period, intervention-grou
 
 ### Data Source
 
-The secondary data for this project will consist of existing Salesforce CRM records maintained by CVRx as part of its commercial operations. These records may include account and opportunity information, customer interaction documentation, Salesforce activity history, workflow completion records, and relevant user characteristics such as role, team, territory, and tenure.
+The secondary data for this project consist of approved Salesforce CRM records maintained by CVRx as part of its commercial operations. These records support the measurement of meaningful Salesforce adoption, investigation of adoption drivers and barriers, behavioral user segmentation, and the proposed evaluation of a targeted engagement intervention.
 
-The research team will request access to approved, de-identified Salesforce exports containing the information necessary to evaluate meaningful adoption and user engagement. Potential data elements include opportunity update timeliness, record completeness, interaction documentation, workflow consistency, and platform activity. These measures will support the Salesforce Adoption Index developed under AO1 and the behavioral segmentation analysis proposed under AO3.
+The research team has obtained de-identified Salesforce data supporting preliminary analysis for the January–September 2026 observation period. These data have been used to develop preliminary adoption measures under AO1 and investigate behavioral patterns relevant to AO2 and AO3.
 
-Data availability, historical coverage, and the specific Salesforce objects and fields included in the analysis will depend on CVRx's approval and data-sharing requirements. The team will analyze only authorized information within a CVRx-approved environment and report findings in aggregate to protect employee confidentiality.
+For the preliminary AO3 analysis, the monthly Adoption Index dataset developed under AO1 serves as the primary analytical source. This dataset contains de-identified representative identifiers, monthly observations, and adoption component scores, including platform activity and workflow regularity.
+
+Additional Salesforce records and organizational characteristics may be incorporated as they become available and are approved by CVRx. The research team will analyze only authorized information and maintain employee confidentiality through de-identified records and appropriate reporting practices.
 
 ### Population
 
@@ -933,6 +972,8 @@ The final sampling frame will depend on the completeness of the Salesforce expor
 
 The research team will document any exclusions to ensure transparency and consistency in the analytical process.
 
+The monthly Adoption Index dataset developed under AO1 provides an initial sampling frame for representative-level behavioral analysis. The preliminary AO3 sample represents a subset of this dataset selected according to observation availability and the ability to calculate the required behavioral measures. This analytical sample should not be interpreted as the entire CVRx commercial field population.
+
 ### Sampling Method
 
 The secondary data analysis will use a non-probability, purposive sampling approach based on the Salesforce records approved and provided by CVRx. The study will focus on commercial field employees whose job responsibilities require meaningful Salesforce usage and whose records fall within the authorized study period.
@@ -943,15 +984,35 @@ The final analytical sample will depend on the availability, completeness, and q
 
 The team will document any exclusions and assess whether differences in roles, territories, workloads, or employment tenure may affect comparisons between users. The sampling approach will prioritize comprehensive coverage of the eligible population while maintaining employee confidentiality through de-identified records and aggregate reporting.
 
+**AO3 Preliminary Analytical Sample (Tim Arana)**
+
+The preliminary AO3 analysis used the representative-level monthly Adoption Index dataset developed under AO1. Representatives were grouped using de-identified identifiers (`alias_key`), and those with nine monthly records were retained. Representatives without a calculable average for either behavioral measure were excluded.
+
+This procedure produced a preliminary analytical sample of 52 representatives covering the January–September 2026 observation period. The purpose of this selection was to improve comparability across representatives using a consistent observation period.
+
+Before final clustering, the inclusion criteria will be further validated by checking for nine distinct months, duplicate records, missing observations, and potential selection bias associated with excluding representatives with incomplete records.
+
 ### Data Wrangling
 
 #### Import
 
-Authorized Salesforce data will be obtained from CVRx after the required approvals are received. Depending on availability, the data may include user activity, opportunity records, customer-interaction records, workflow activities, modification dates and intervention-participation records. The exact datasets and fields will be determined after CVRx confirms the approved data scope. The original files will be maintained as read-only source files, and all cleaning and transformation procedures will be performed on working copies. Personal identifiers will be removed or replaced with anonymous study identifiers before analysis.
+Approved, de-identified Salesforce records have been obtained from CVRx to support preliminary analysis. The original source files will be preserved, and cleaning and transformation procedures will be performed on working copies.
+
+For the preliminary AO3 analysis, the processed monthly Adoption Index dataset (`data/processed/ao1_monthly_index.csv`) was imported into R using the `read_csv()` function from the `readr` package. The month variable was converted to a date format before representative-level aggregation.
+
+Additional datasets may be imported as they become available and are approved for use. All data preparation procedures will be documented to support reproducibility and maintain employee confidentiality.
 
 #### Tidying
 
 The data will be examined for duplicate records, missing values, inconsistent categories, invalid dates and possible outliers. Date formats, role classifications, regions and record statuses will be standardized when necessary. Missing information will be distinguished from fields that are not required or applicable to a particular user, role or workflow. For example, a user will not receive a lower completeness score for a field that was not required for the relevant record. All cleaning and exclusion decisions will be documented.
+
+**AO3 Behavioral Data Preparation (Tim Arana)**
+
+For the preliminary AO3 analysis, monthly Salesforce adoption measures were aggregated to the representative level using the de-identified `alias_key` variable. The platform activity and workflow regularity scores developed under AO1 were averaged across available monthly observations and divided by 100 to convert the original scores into proportions.
+
+Missing component scores were excluded from the calculation of each representative's mean. Representatives without a calculable mean for either component were excluded from the preliminary visualization.
+
+The resulting dataset contained one observation per representative and two behavioral variables for exploratory analysis.
 
 #### Joining the Data
 
@@ -967,9 +1028,33 @@ After cleaning, Salesforce records will be summarized at an appropriate level, s
 
 Exploratory visualizations will be used to examine missing data, variable distributions, outliers and changes over time. Planned visualizations include histograms, box plots, trend charts and group-comparison charts. If intervention and comparison groups are available, their baseline and follow-up patterns will be plotted separately. Pre-intervention trends will also be examined when multiple baseline periods are available. These visualizations will support data understanding and model selection but will not be treated as sufficient evidence of causation.
 
+**Preliminary Behavioral Analysis for AO3 (Tim Arana)**
+
+Preliminary exploratory analysis was conducted using 52 commercial field representatives selected from the January–September 2026 monthly Adoption Index dataset.
+
+Each point represents an individual representative. The two behavioral measures represent the average monthly share of weekdays with a Salesforce login and the average monthly share of weekdays with a meaningful record update.
+
+@fig-ao3-behavior illustrates the relationship between these measures.
+
+![Preliminary relationship between Salesforce login activity and meaningful record updates among 52 representatives, January–September 2026.](../analysis/figures/07_ao3_logins_vs_updates.png){#fig-ao3-behavior width="100%"}
+
+The scatterplot indicates a positive relationship between login activity and meaningful record updates. A fitted linear regression line illustrates the overall direction of this relationship. However, substantial variation in update rates is observed among representatives with similar login rates.
+
+For example, representatives with login rates of approximately 70% to 75% demonstrate meaningful update rates ranging from approximately 15% to 40%. These preliminary observations suggest that login frequency alone may not adequately capture meaningful Salesforce adoption.
+
+The observed variation supports further investigation using K-means clustering under AO3. However, the fitted regression line is descriptive and does not establish causality or confirm the existence of distinct user segments. The existence, number, and stability of potential segments will be evaluated through the proposed clustering and validation procedures.
+
 ### Programming
 
 Data cleaning and analysis will be conducted in a reproducible statistical programming environment. Python or R will be used for data preparation, variable construction, statistical analysis and visualization. SQL may also be used if the Salesforce data require database extraction or aggregation. The final software, versions and packages will be documented after the analysis environment is confirmed. Raw data, cleaned data, analytical datasets, code and generated outputs will be stored separately. The code will document the treatment of missing data, eligibility rules, variable definitions and exclusions. Quality checks will include duplicate detection, verification of date ranges and comparisons of record counts before and after data joins. Relevant programming code and technical documentation will be included in the report appendix or approved team storage.
+
+**AO3 Programming Procedures (Tim Arana)**
+
+The preliminary AO3 analysis was conducted in R using the `dplyr`, `readr`, `ggplot2`, and `scales` packages. The `readr` package was used to import the monthly Adoption Index dataset, while `dplyr` was used to filter, group, and aggregate observations at the representative level. The `ggplot2` and `scales` packages were used to generate the scatterplot, fitted linear regression line, and percentage-formatted axes.
+
+The preliminary analysis is documented in the R script `analysis/04-defense-figures.R`, with a link provided in Appendix B.
+
+The proposed K-means analysis will be implemented using the `kmeans()` function in R's `stats` package. Additional procedures will evaluate cluster quality, stability, and sensitivity to analytical decisions. A fixed random seed and multiple random initializations will be used to support reproducibility.
 
 ### Sample Characteristics
 
@@ -1007,6 +1092,25 @@ Relevant Salesforce usage characteristics may include:
 -   Participation in intervention-related activities, if available.
 
 ### Measures
+
+**AO3 Behavioral Segmentation Measures (Tim Arana)**
+
+The initial segmentation variables for AO3 are derived from two components of the Salesforce Adoption Index developed under AO1: platform activity and workflow regularity. These measures distinguish general platform access from meaningful engagement with Salesforce.
+
+@tbl-ao3-measures summarizes the initial clustering variables and their representative-level calculations.
+
+| Measure | Source Variable | Representative-Level Calculation |
+|---|---|---|
+| Login activity rate | `platform_activity_score` | Mean monthly platform activity score divided by 100 |
+| Meaningful record-update rate | `workflow_regularity_score` | Mean monthly workflow regularity score divided by 100 |
+
+: AO3 behavioral segmentation measures. {#tbl-ao3-measures}
+
+Both measures are expressed as proportions ranging from 0 to 1 and represent the average monthly share of weekdays with Salesforce login activity and meaningful record updates, respectively. Monthly scores with missing values are excluded from the calculation of each representative's mean.
+
+These two behavioral measures will serve as the initial inputs for K-means clustering. Because K-means is an unsupervised learning method, the analysis does not require a predefined dependent variable.
+
+The overall Salesforce Adoption Index, employee tenure, role, workload, and available AO2 survey measures will primarily be used to profile and interpret the resulting segments rather than directly influence cluster formation. This distinction helps avoid introducing overlapping adoption measures into the clustering model.
 
 #### Independent Variables
 
@@ -1093,37 +1197,61 @@ Some drivers of adoption are organizational rather than attitudinal. Workload, r
 -   **Linked survey variables:** the seven adoption constructs (Q2–Q24), if linkage is approved.
 -   **Control:** calendar period and baseline adoption.
 
-#### AO3 — Salesforce User Segmentation and Targeted Engagement (Tim Arana)
+#### AO3. Salesforce User Segmentation and Targeted Engagement (Tim Arana)
 
-**Method**
+**Method Used**
 
-AO3 will use a hybrid behavioral segmentation approach to identify groups of CVRx Salesforce users with similar adoption patterns. The analysis will primarily use approved, de-identified Salesforce CRM records and the meaningful adoption measures developed under AO1. The objective is to determine whether distinct groups of users demonstrate different patterns of Salesforce engagement and whether those differences can inform targeted support strategies.
+AO3 will employ a hybrid behavioral segmentation approach, with K-means clustering serving as the primary proposed analytical method. The analysis will use approved, de-identified Salesforce activity records to identify groups of commercial field representatives demonstrating similar adoption patterns.
 
-The analysis will begin by examining the distribution, completeness, and comparability of relevant Salesforce activity measures. Descriptive statistics will be used to summarize adoption behaviors across users and identify potential differences in record completeness, update timeliness, interaction documentation, workflow consistency, and platform activity. Differences in role-specific responsibilities and workloads will be considered to avoid treating lower activity as evidence of weaker adoption when fewer activities are required.
+The unit of analysis will be the individual Salesforce representative. Preliminary exploratory analysis examined 52 representatives with nine monthly observations from January through September 2026. This preliminary analytical sample provides a foundation for evaluating behavioral differences and the suitability of clustering.
 
-If the available sample size and data quality support statistical clustering, hierarchical clustering or K-means clustering may be explored. Variables will be standardized where appropriate to prevent differences in measurement scales from disproportionately influencing the results. Candidate clustering solutions will be evaluated for stability, interpretability, and practical usefulness.
+Prior to clustering, Salesforce activity measures will be aggregated to the representative level. The resulting dataset will be examined for missing values, outliers, variable distributions, and differences in measurement scales. Differences in role-specific responsibilities, workload, and opportunity volume will also be considered when evaluating the comparability of behavioral measures.
 
-If clustering is not appropriate due to limited sample size, missing information, or insufficient variation, rule-based segmentation will be used instead. This method will classify users according to documented adoption patterns and clearly defined thresholds. The resulting groups will then be profiled using approved organizational characteristics and relevant findings from AO2.
+Login activity rates and meaningful record-update rates will serve as the initial clustering variables. These measures will be standardized where appropriate to prevent differences in scale or variation from disproportionately influencing cluster formation.
 
-**Justification**
+K-means clustering will group representatives according to similarities across the selected behavioral variables by minimizing within-cluster variation. Candidate solutions with different numbers of clusters will be evaluated using the elbow method and average silhouette scores. Silhouette analysis evaluates how closely observations fit within their assigned clusters relative to neighboring clusters [@rousseeuw1987].
 
-Hybrid behavioral segmentation is appropriate for AO3 because Salesforce users may demonstrate different adoption behaviors and experience different challenges when using the platform. Identifying these differences can help CVRx move beyond a single engagement strategy for its entire commercial field organization.
+Multiple random initializations will be used to reduce sensitivity to initial cluster centroids. Additional sensitivity analyses will examine whether the resulting segments remain reasonably consistent under alternative analytical conditions.
 
-Cluster analysis may reveal behavioral patterns that would not be apparent through predefined categories. However, statistical clustering may produce unstable or difficult-to-interpret groups when the dataset is small or contains limited behavioral variation. Rule-based segmentation provides a more transparent alternative that can be implemented consistently when clustering is not suitable.
+The final clustering solution will be selected based on statistical quality, stability, segment size, interpretability, and practical business relevance. A clustering solution will not be retained solely because an algorithm produces distinct groups.
 
-This approach is consistent with the research framework established in Chapter 2, which emphasizes combining observed technology usage with adoption-related factors to better understand differences among users.
+If K-means does not identify sufficiently stable or meaningful segments, a transparent rule-based segmentation approach will be used as an alternative. This approach will classify representatives according to documented behavioral indicators and justified thresholds.
 
-The resulting segments will help CVRx identify groups that may benefit from different forms of training, communication, managerial support, or workflow assistance. These recommendations will inform the targeted engagement intervention developed and evaluated under AO4.
+Following segmentation, the resulting groups will be profiled using relevant AO1 adoption measures, approved organizational characteristics, and available AO2 findings.
+
+**Justification for the Method**
+
+K-means clustering is appropriate for AO3 because the objective is exploratory and does not involve predefined user categories. The method allows candidate segments to emerge from observed similarities in Salesforce adoption behavior.
+
+Using login activity and meaningful record-update rates together provides an opportunity to distinguish general platform access from activities that contribute more directly to CRM data quality and workflow execution. Representatives with similar login activity may demonstrate different levels of meaningful record maintenance, while representatives with lower login activity may still complete their required Salesforce responsibilities consistently.
+
+Research on behavioral segmentation supports identifying user groups through observed patterns rather than relying exclusively on predefined categories [@miller_segmenting_2022]. However, methodological research emphasizes that clustering results depend on appropriate variable selection, data preparation, and validation [@tuma_survey_2011]. Segment stability must also be evaluated before the resulting groups are used to support managerial decisions [@muller_stability_2014].
+
+The hybrid framework extends behavioral segmentation by incorporating adoption drivers, barriers, and contextual characteristics when interpreting the resulting groups. This approach connects observed Salesforce behavior with potential explanations for that behavior and supports the development of differentiated engagement strategies.
+
+The resulting segments will inform AO4 by helping CVRx identify groups that may benefit from different forms of training, communication, managerial support, or workflow assistance.
 
 **Variables**
 
-The primary segmentation variables will include opportunity update timeliness, record completeness, customer interaction documentation, workflow consistency, and platform activity. These measures will be derived from the approved Salesforce records and the adoption measurement framework developed under AO1.
+The initial clustering and profiling variables are summarized below.
 
-The overall Salesforce Adoption Index may also be examined when interpreting the resulting segments. However, overlapping measures will be evaluated to avoid assigning excessive influence to the same adoption characteristics during clustering.
+| Variable | Analytical Role | Purpose |
+|---|---|---|
+| Login activity rate | Clustering input | Measure platform access and activity |
+| Meaningful record-update rate | Clustering input | Measure substantive Salesforce engagement |
+| Salesforce Adoption Index | Segment profiling | Compare overall meaningful adoption |
+| Employee tenure | Segment profiling | Examine differences associated with experience |
+| Employee role | Segment profiling | Account for role-specific responsibilities |
+| Workload or opportunity volume | Segment profiling | Provide context for activity differences |
+| Territory or team | Segment profiling | Examine organizational differences |
+| AO2 adoption drivers and barriers | Segment profiling | Identify potential support needs |
 
-Additional profiling variables may include employee role, team, territory, tenure, and other approved organizational characteristics. Where authorized, survey measures from AO2 describing perceived usefulness, training effectiveness, manager support, workflow compatibility, and administrative burden may also be incorporated to interpret differences between segments.
+The Salesforce Adoption Index and its individual components will be evaluated for overlap with the clustering variables to avoid assigning excessive influence to the same behavioral characteristics.
 
-The final selection of variables and segmentation methods will depend on the quality, completeness, and availability of the approved Salesforce dataset.
+Additional variables will only be incorporated into the clustering model when supported by the analytical objective, data quality, and preliminary assessment.
+
+The final selection of variables and analytical procedures will depend on the completeness, comparability, and suitability of the approved Salesforce dataset.
+
 
 #### AO4 — Implement and Evaluate an Engagement Campaign (Wenting Jiang)
 
@@ -1151,26 +1279,39 @@ The principal outcomes will include record completeness, update timeliness, work
 
 The primary explanatory variables will be intervention-group status, baseline versus post-intervention period, the Intervention × Post interaction and intervention exposure. Potential control variables will include role, region, tenure, workload, opportunity volume and baseline adoption. All final definitions and analytical periods will be confirmed after CVRx provides the approved data.
 
-|                                                  |
-|:-------------------------------------------------|
-| \# Chapter 4: Analysis, Modeling, and Results    |
-| \## AO1 — \[Title\]                              |
-| \### Introduction                                |
-| \[Insert content.\]                              |
-| \### Descriptive Analysis                        |
-| \[Insert analysis, tables, and visualizations.\] |
-| \### Predictive or Inferential Analysis          |
-| \[Insert model and results.\]                    |
-| \### Key Findings                                |
-| \[Summarize findings.\]                          |
-| \## AO2 — \[Title\]                              |
-| \[Repeat analysis framework.\]                   |
-| \## AO3 — \[Title\]                              |
-| \[Repeat analysis framework.\]                   |
-| \## AO4 — \[Title\]                              |
-| \[Repeat analysis framework.\]                   |
+# CHAPTER 4: ANALYSIS/MODELING AND RESULTS
 
-# Chapter 5: Data-Informed Marketing Strategy and Conclusion
+## AO1 — Measure Meaningful Salesforce Adoption (Luis Berumen)
+
+### Introduction
+
+[Insert content.]
+
+### Descriptive Analysis
+
+[Insert analysis, tables, and visualizations.]
+
+### Predictive or Inferential Analysis
+
+[Insert model and results.]
+
+### Key Findings
+
+[Summarize findings.]
+
+## AO2 — Identify Drivers and Barriers of Meaningful Salesforce Adoption (Mickyas Shawel)
+
+[Repeat analysis framework.]
+
+## AO3 — Salesforce User Segmentation and Targeted Engagement (Tim Arana)
+
+[Repeat analysis framework.]
+
+## AO4 — Implement and Evaluate an Engagement Campaign (Wenting Jiang)
+
+[Repeat analysis framework.]
+
+# CHAPTER 5: DATA-INFORMED MARKETING STRATEGY AND CONCLUSION
 
 ## AO1 — \[Title\]
 
@@ -1305,7 +1446,13 @@ The primary explanatory variables will be intervention-group status, baseline ve
 
 ## Appendix B: Programming Code
 
-\[Insert or link to analytical code.\]
+**AO3: Preliminary Behavioral Analysis (Tim Arana)**
+
+The preliminary AO3 analysis was conducted in R using the monthly Salesforce Adoption Index dataset developed under AO1. The script documents the representative selection, behavioral variable aggregation, missing-value handling, and scatterplot generation procedures described in Chapter 3.
+
+[Preliminary AO3 Analysis and Defense Figures (R Script)](https://github.com/mjshawell/CPP-MSDM-CEP-Group-1---CVrx/blob/main/analysis/04-defense-figures.R)
+
+The proposed K-means clustering and validation procedures will be implemented during the next phase of the project.
 
 ## Appendix C: Literature Review Materials
 
